@@ -56,7 +56,8 @@ h1,h2,h3,p{margin:0}
 .hud{position:absolute;inset:0;color:white;cursor:crosshair;font-weight:900}
 .hud button{color:var(--night)}
 .score,.timer,.meter,.system,.stick,.touch,.reticle,.pcHelp,.mini,.hudInfo{position:absolute}
-.score,.timer,.meter,.pcHelp,.mini,.hudInfo{font-family:system-ui,sans-serif;background:rgba(17,20,46,.91);box-shadow:0 2px 0 #070b2740}
+/* 試合開始で一斉に描くパネルは影を重ねず、濃い地色と細い枠を使う。 */
+.score,.timer,.meter,.pcHelp,.mini,.hudInfo{font-family:system-ui,sans-serif;background:rgba(17,20,46,.91)}
 .score{top:var(--edge);left:var(--edge);padding:.55rem .85rem;border-radius:1.2rem;display:flex;gap:1rem;align-items:center;font-size:1.06rem}
 .score b{font-size:1.35em;font-weight:1000}
 .timer{top:var(--edge);left:50%;transform:translateX(-50%) skew(-5deg);text-align:center;border:.12em solid white;border-radius:.75em;padding:.15em .7em;font:bold 2.1rem/1.15 system-ui;font-variant-numeric:tabular-nums}
@@ -65,7 +66,8 @@ h1,h2,h3,p{margin:0}
 .system{top:var(--edge);right:calc(25vmin + var(--edge));border-radius:50%;width:2.6rem;height:2.6rem;padding:0}
 
 .track{height:.77rem;border-radius:1rem;background:#454960;overflow:hidden}.track b{display:block;width:100%;height:100%;border-radius:1rem;transition:width .08s linear}
-.reticle{left:0;top:0;transform:translate(-50%,-50%);width:1.4rem;height:1.4rem;border:2px solid white;box-shadow:0 0 0 2px #181b3c99,inset 0 0 0 1px #181b3c99;border-radius:50%;pointer-events:none}
+.reticle{left:0;top:0;transform:translate(-50%,-50%);width:1.4rem;height:1.4rem;border:2px solid white;outline:2px solid #181b3c99;border-radius:50%;pointer-events:none}
+.reticle:before{content:"";position:absolute;inset:0;border:1px solid #181b3c99;border-radius:50%}
 .reticle:after{content:'';position:absolute;background:white;width:4px;height:4px;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%)}
 .pcHelp{right:var(--edge);bottom:var(--edge);padding:.48em 1em;border-radius:1rem;font-size:.84em}
 .hudInfo{left:50%;top:20%;transform:translateX(-50%);border-radius:2rem;padding:.4em 1em;pointer-events:none;text-align:center}
@@ -73,7 +75,7 @@ h1,h2,h3,p{margin:0}
 .hudInfo{z-index:3}
 .hud .hudInfo.returning,.hud .newsStrip:not(:empty)~.hudInfo.returning{top:59%;color:#fff;overflow:hidden;isolation:isolate;border:.13em solid white;font-weight:1000;font-size:1.2rem;padding:.5em 1.45em;letter-spacing:.04em;box-shadow:0 .18em var(--night)}
 .hudInfo.returning::after{content:'';position:absolute;left:0;bottom:0;height:.35em;background:var(--aqua);width:100%;transform:scaleX(var(--rebirth));transform-origin:left}
-.stick,.touch{background:#16193288;border:2px solid #ffffffde;box-shadow:0 .2rem 0 #16193255,inset 0 0 0 .22rem #16193236;border-radius:50%;display:grid;place-items:center;transform:translate(-50%,-50%);width:15vmin;height:15vmin;padding:0}
+.stick,.touch{background:#16193288;border:2px solid #ffffffde;box-shadow:none;border-radius:50%;display:grid;place-items:center;transform:translate(-50%,-50%);width:15vmin;height:15vmin;padding:0}
 .stick{width:25vmin;height:25vmin;left:14%;top:63%}.stick i{display:block;width:45%;height:45%;border-radius:50%;background:linear-gradient(135deg,#fff,#a2e5fb);border:2px solid var(--night)}
 .hud .touch{color:white;font-size:clamp(10px,2.5vmin,18px)}.hud .t0{background:var(--lime);color:var(--night);width:20vmin;height:20vmin;font-size:1.3rem;border-color:var(--night)}
 .hud .touch:active,.hud .touch:hover{transform:translate(-50%,-50%) scale(.95);background:var(--aqua);color:var(--night)}
@@ -104,7 +106,7 @@ h1,h2,h3,p{margin:0}
 .weaponInfo strong{color:var(--lime)}
 .combo{left:3%;top:31%;color:var(--lime);transform:rotate(-4deg)}
 .combo:empty{display:none}
-.hud .t3.ready{border-color:#fff;background:linear-gradient(130deg,#f88715,#ff376e);box-shadow:0 0 16px #ff4c68}
+.hud .t3.ready{border-color:#fff;background:linear-gradient(130deg,#f88715,#ff376e)}
 .hud .t2.cool{opacity:.5}
 .hud .pcHelp{max-width:29%;line-height:1.55}
 select{background:#ecf1ff;border:2px solid var(--night);border-radius:.8em;padding:.45em 1em;min-width:8em}
@@ -443,7 +445,7 @@ button.press{animation:punch .28s cubic-bezier(.3,.65,.2,1)}
 .hudStack .score,.hudStack .combo{position:static}
 .hudStack .combo{font-size:.9em}
 .signals{display:grid;grid-template-columns:repeat(2,auto);gap:.25rem;pointer-events:auto;transition:opacity .18s}
-.hud .signals button{gap:.32em;background:#161932e3;color:#fff;border:1px solid #ffffff85;border-radius:1.04em 1.04em 1.04em .36em;font-size:clamp(10px,1.98vmin,16px);padding:.33em .75em;min-height:clamp(26px,5.88vmin,48px);box-shadow:0 .12em .18em #13173842}
+.hud .signals button{gap:.32em;background:#161932e3;color:#fff;border:1px solid #ffffff85;border-radius:1.04em 1.04em 1.04em .36em;font-size:clamp(10px,1.98vmin,16px);padding:.33em .75em;min-height:clamp(26px,5.88vmin,48px);box-shadow:none}
 .signals button small{color:var(--aqua)}
 .signals.busy{opacity:.61}
 .hud .signals button:active{transform:scale(.92);background:var(--lime);color:var(--night)}
@@ -467,7 +469,7 @@ button.press{animation:punch .28s cubic-bezier(.3,.65,.2,1)}
  .hud .signals button{min-height:23px;padding:.2em .75em}
  .hudStack .score{font-size:.79rem}.hudStack{gap:.21rem}
 }
-.hud.thin .stick,.hud.thin .touch,.hud.thin .signals button,.hud.thin .meter,.hud.thin .score,.hud.thin .timer,.hud.thin .mini,.hud.thin .nameTag{box-shadow:none}
+.hud.thin .system,.hud.thin .signals button,.hud.thin .meter,.hud.thin .score,.hud.thin .timer,.hud.thin .mini,.hud.thin .nameTag{box-shadow:none}
 .hud.thin .weaponInfo,.hud.thin .combo,.hud.thin .gameLog{text-shadow:none}
 .hud.thin .track b{transition:none}
 .hud.thin .t3.ready{border:3px solid var(--lime)}
@@ -583,15 +585,15 @@ button.press{animation:punch .28s cubic-bezier(.3,.65,.2,1)}
 @media(max-aspect-ratio:17/10){.hud{--header-top:2vmin}}
 .hud .timer,.hud .system,.hud .mini{top:var(--header-top)}
 .hud .mini{width:var(--map-side);height:var(--map-side)}
-.hud .system{right:var(--pause-edge)}
+.hud .system{right:var(--pause-edge);box-shadow:none}
 .meter{
   pointer-events:none;top:var(--header-top);right:var(--meters-edge);width:var(--meters-wide);height:3.55rem;
   display:grid;grid-template-columns:.95rem minmax(0,1fr);grid-template-rows:repeat(3,1fr);
   align-items:center;gap:.04rem .34rem;border-radius:.91rem;padding:.25rem .57rem .25rem .42rem;
-  background:#121632f5;border:1px solid #ffffff91;box-shadow:0 2px 0 #10112a75;white-space:nowrap
+  background:#121632f5;border:1px solid #ffffff91;white-space:nowrap
 }
 .meter svg{display:block;width:.94rem;height:.94rem;fill:currentColor}
-.meter .track{height:.49rem;background:#454c65;box-shadow:inset 0 1px 2px #06092466}
+.meter .track{height:.49rem;background:#454c65}
 .meter .track b{display:block;width:100%;transform-origin:left center;transition:transform .074s linear;position:relative;background:currentColor}
 .meter .track b:after{content:"";position:absolute;inset:0 1px 55%;background:#ffffff39;border-radius:1rem 1rem 0 0}
 .meter.danger svg:first-of-type,.meter.danger .track:first-of-type{color:#ff527b!important;animation:healthAlert .79s ease-in-out infinite alternate}
@@ -619,7 +621,11 @@ button.press{animation:punch .28s cubic-bezier(.3,.65,.2,1)}
 .hud .stick,.dragPad .stick{top:74%;width:min(30vmin,24%);height:auto;aspect-ratio:1/1}
 .hud .stick:before,.dragPad .stick:before{position:absolute;content:"";inset:6.8%;border:1.6px dashed #fcfffa61;border-radius:50%;pointer-events:none}
 .hud .stick i{position:relative;transition:background .12s}
-.hud .stick.running{border-color:var(--lime);background:#344929a6;box-shadow:0 0 0 .26rem #d5ff4f66,inset 0 0 0 .24rem #d5ff4f57}
+.hud .stick.running{border-color:var(--lime);background:#344929a6;outline:.25rem solid #d5ff4f66}
+/* 枠と光の表現はスクロール領域を広げない。操作範囲は元の丸で判定。 */
+.hud:not(.thin) .touch:not(.ready)::after,.hud:not(.thin) .stick::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:50%;border:.22rem solid #16193236}
+.hud .stick.running::after{border-color:#d5ff4f57}
+.hud:not(.thin) .t3.ready{outline:.29rem solid #ff43699c;background:radial-gradient(circle closest-side,transparent 72%,#fff6 100%),linear-gradient(130deg,#f88715,#ff376e)}
 .hud .stick.running:before{border-color:var(--lime);border-style:solid}
 .hud .stick.running i{background:linear-gradient(140deg,#fff,#daff41 73%)}
 .hud .stick.tired{border-color:#ff7991}
@@ -1399,7 +1405,7 @@ class Sim{
     p.bestCombo=Math.max(p.bestCombo,p.combo)
   }
   // 親機の固定更新と自機の1ステップ先読みで共有。姿勢だけを変え、塗り、得点、体力には触れない。
-  advanceBody(p,u,dt,friendly,enemy){
+  advanceBody(p,u,dt,friendly,enemy,part){
     p.yaw=u.yaw;p.pitch=u.pitch
     const dash=p.specialTime>0&&p.special===1
     const speed=dash?14:5.6*(enemy?(p.has(4)?.9:.71):friendly?1.2:1)*(p.spec.weapon===5?1.13:p.spec.weapon===1?1.11:1)*(p.has(1)?1.09:1)*(p.boost?1.45:1)*(p.rail?1.6:1)
@@ -1421,8 +1427,19 @@ class Sim{
     let pace=prior+(desired-prior)*(1-Math.exp(-dt*(desired===0?26:21)))
     if(pace<.008&&!desired)pace=0
     p.pace=pace
-    const dx=Math.sin(heading),dz=-Math.cos(heading)
-    const ds=pace*dt
+    let dx=Math.sin(heading),dz=-Math.cos(heading),speedNow=pace
+    // すでに進んだ分の速度を時間比で足し合わせる。坂・壁・加速床の解決は合成後に一度だけ行う。
+    if(part){
+      let x=dx*pace,z=dz*pace
+      if(part.weight>0&&!dash){
+        x+=(part.x-x)*part.weight;z+=(part.z-z)*part.weight
+        speedNow=Math.hypot(x,z)
+        if(speedNow>.000001){dx=x/speedNow;dz=z/speedNow}
+        p.pace+=(part.pace-p.pace)*part.weight
+      }
+      part.x=x;part.z=z;part.pace=p.pace
+    }
+    const ds=speedNow*dt
     let travel=ds
     const ground=this.arena
     // 坂は水平距離だけでなく斜面に沿った1歩の長さで計算する。
@@ -1453,7 +1470,7 @@ class Sim{
   move(p,u,dt){
     const own=this.paint.owner(p.x,p.z)
     const friendly=own===p.team,enemy=own>0&&own<255&&!friendly
-    this.advanceBody(p,u,dt,friendly,enemy)
+    this.advanceBody(p,u,dt,friendly,enemy,u.motionPart)
     if(p.ink<p.gun.cost*(p.has(0)?.84:1)&&!p.infinite)p.reloading=true
     if(!u.fire||p.reloading||p.infinite)p.ink=Math.min(100,p.ink+dt*(friendly?42:19)*(p.has(5)?1.15:1))
     if(p.reloading&&(p.ink>=40||(!u.fire&&p.ink>p.gun.cost)))p.reloading=false
@@ -2923,10 +2940,22 @@ function useReserve(game,id,cpuOn){
   if(cpuOn){p.spec.name='ふつうCPU'+(id+1);p.spec.level=1;game.brains[id]=new Brain(p)}
   else game.brains[id]=null
 }
+// 更新の途中で方向が変わっても、いったん進んだ時間を新しい向きで計算し直さない。
+// 例：1/30秒のうち最初の1/120秒が前、次の1/120秒が右なら、表示には各半分、
+// 続く1/60秒も右なら確定時には前を1/4、右を3/4使う。攻撃・判定は常に1回。
+class MotionSegment{
+  phase=0;weight=0;x=0;z=0;pace=0
+  take(progress){
+    this.weight=progress>0&&this.phase<=progress?this.phase/progress:0
+    this.phase=progress>=1?0:progress
+    return this
+  }
+}
 // 親機の最新値と描画用の移動履歴を分離。体力、武器、塗りなどの結果は履歴に入れない。
 const poseKeys=new Set(['x','z','y','yaw','pitch','vx','vz','vy','pace','grounded','running','windDown'])
 const bodyKeys=['x','y','z','vx','vy','vz','pace','grounded','running','windDown','tunnel','spring','belt','rail']
 class GuestFeed{
+  part=new MotionSegment()
   count=0;committed=0;sequence=0;targets=[];age=0;lastShot=0;queued=[]
   constructor(game,me){this.game=game;this.me=me;this.trails=game.players.map(()=>[])}
   addPaint(first,changes){
@@ -2981,7 +3010,7 @@ class GuestFeed{
         if(snap){
           this.body=Object.create(p);this.ahead=Object.create(this.body)
           for(const k of bodyKeys)this.body[k]=p[k]
-          this.remainder=0
+          this.remainder=0;this.part.phase=0
         }else{
           // 消耗の判定は親機。サーバーの各更新で予測中の速度を上書きしない。
           this.body.windDown=p.windDown=!!a.windDown
@@ -3001,16 +3030,17 @@ class GuestFeed{
   predict(p,q,input,dt,t){
     const g=this.game,b=this.body,f=this.ahead
     p.yaw=input.yaw;p.pitch=input.pitch
-    const move=o=>{
+    const move=(o,progress)=>{
       const terrain=g.paint.owner(o.x,o.z)
       for(const k of ['spring','rail','belt','tunnel'])if(o[k]>0)o[k]=Math.max(0,o[k]-STEP)
-      g.advanceBody(o,input,STEP,terrain===p.team,terrain>0&&terrain<255&&terrain!==p.team)
+      g.advanceBody(o,input,STEP,terrain===p.team,terrain>0&&terrain<255&&terrain!==p.team,this.part.take(progress))
     }
     this.remainder+=dt
-    while(this.remainder+1e-9>=STEP){move(b);this.remainder-=STEP}
+    while(this.remainder+1e-9>=STEP){move(b,1);this.remainder-=STEP}
     for(const k of bodyKeys)f[k]=b[k]
-    move(f)
-    const h=distance(b,f)>1.9?0:gradeMix(g.arena,b,f,clamp(this.remainder/STEP))
+    const alpha=clamp(this.remainder/STEP)
+    move(f,alpha)
+    const h=distance(b,f)>1.9?0:gradeMix(g.arena,b,f,alpha)
     for(const k of ['x','y','z','vx','vy','vz','pace'])p[k]=b[k]+(f[k]-b[k])*h
     p.grounded=b.grounded;p.running=f.running;p.windDown=f.windDown
     // 無通信が続く間に進み続けない。ジャンプの最初だけは親機への往復を待たずに表示。
@@ -3320,14 +3350,22 @@ class MotionFrames{
     this.recent=game.players.map(()=>({}))
     this.clock=new DisplayPace()
     this.game=game
+    this.part=new MotionSegment()
+    this.tickInput={}
   }
-  capture(){
+  capture(input){
     for(const p of this.game.players){
       const v=this.from[p.id]
       v.x=p.x;v.y=p.y;v.z=p.z;v.yaw=p.yaw;v.pitch=p.pitch;v.dead=!!p.dead
       v.vx=p.vx;v.vz=p.vz;v.vy=p.vy
     }
     this.time=this.game.elapsed
+    const hasPart=this.part.phase>0
+    const part=this.part.take(1)
+    if(!input||!hasPart)return input
+    const tick=Object.assign(this.tickInput,input)
+    tick.motionPart=part
+    return tick
   }
   // 操作主は入力を受け取ったフレームに応答する。判定済みの位置から
   // 次の固定更新を1回だけ仮計算し、端数時間だけ進めた姿勢を描く。
@@ -3359,7 +3397,8 @@ class MotionFrames{
           future.grounded=p.grounded;future.pace=p.pace;future.running=p.running;future.windDown=p.windDown
           future.tunnel=p.tunnel;future.belt=p.belt;future.rail=p.rail;future.spring=p.spring
           const owner=g.paint.owner(p.x,p.z)
-          g.advanceBody(future,input,STEP,owner===p.team,owner>0&&owner<255&&owner!==p.team)
+          const part=this.part.take(dt>0?alpha:0)
+          g.advanceBody(future,input,STEP,owner===p.team,owner>0&&owner<255&&owner!==p.team,part)
           const t=(future.x-p.x)**2+(future.z-p.z)**2<3.61?gradeMix(g.arena,p,future,alpha):0
           q.x=p.x+(future.x-p.x)*t;q.z=p.z+(future.z-p.z)*t
           q.y=p.y+(future.y-p.y)*t
@@ -9213,7 +9252,7 @@ class View{
     const cap=settings.quality?settings.quality-1:2
     // 目標の60fpsに届かない場合は解像度より先に可動物の影を下げる。
     // 戻した直後に同じ負荷へ落ち込む場合は、その試合が終わるまで繰り返さない。
-    const down=fx===2?55:fx===1?51:37
+    const down=fx===2?57:fx===1?55:37
     const up=fx<0?52:59
     this.slow=fps<down?(this.slow||0)+interval:0
     this.fast=fps>up?(this.fast||0)+interval:0
@@ -10739,7 +10778,7 @@ function previewFrame(now,dt){
     input={...blank(),mx:clamp((Math.sin(t*1.63)*1.1-p.x)*1.42,-.36,.36),mz:clamp((3.03+.25*Math.cos(t*1.3)-p.z)*1.4,-.1,.1),
       yaw:.15*Math.sin(t*1.04),pitch:.21+.051*Math.sin(t*1.33),fire:t%2.81<1.14}
     if(a.elapsed+1e-9<STEP)break
-    view.motion.capture()
+    input=view.motion.capture(input)
     if(sim.left<65)sim.opt.duration+=180
     for(const other of sim.players)if(other.spec.dummy)other.hp=other.maxHp
     sim.step([input])
@@ -11614,8 +11653,7 @@ function frame(now){
       controls.pending=intent
       acc+=dt
       while(acc+1e-9>=STEP&&sim.left){
-        view.motion.capture()
-        const input=[];input[me]=controls.pending??intent
+        const input=[];input[me]=view.motion.capture(controls.pending??intent)
         controls.pending=null
         if(sim.opt.network){
           if(!online){closeBattle('通信を終了しました');return}
