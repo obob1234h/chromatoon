@@ -55,6 +55,12 @@ h1,h2,h3,p{margin:0}
 .row{display:flex;gap:.7rem;align-items:center;justify-content:center}
 .hud{position:absolute;inset:0;color:white;cursor:crosshair;font-weight:900}
 .hud button{color:var(--night)}
+/* カウントダウン前に文字・地図・ボタンを一度描く。完全な透明では初回の描画が後回しになる環境がある。 */
+.hud.arriving{opacity:.001;will-change:opacity}
+.hud.arriving,.hud.arriving *{pointer-events:none!important}
+.hud.arriving.previewKeys{opacity:.86;transition:opacity .34s ease-out}
+.hud.arriving :is(.score,.nameTag,.foeArrow,.reticle){visibility:hidden}
+@media(prefers-reduced-motion:reduce){.hud.arriving.previewKeys{transition:none}}
 .score,.timer,.meter,.system,.stick,.touch,.reticle,.pcHelp,.mini,.hudInfo{position:absolute}
 /* 試合開始で一斉に描くパネルは影を重ねず、濃い地色と細い枠を使う。 */
 .score,.timer,.meter,.pcHelp,.mini,.hudInfo{font-family:system-ui,sans-serif;background:rgba(17,20,46,.91)}
@@ -795,6 +801,143 @@ button.press{animation:punch .28s cubic-bezier(.3,.65,.2,1)}
   .paintOption div{padding:.48em .5em}
   .paintOption small{font-size:.77em}
 }
+
+/* ホームから武器の試し撃ちとカラーの試着へ。重要な操作は画面下の固定領域。 */
+.mainNav .pair button{white-space:nowrap;min-width:0;gap:.38em}
+.mainNav .gearPair button{padding-block:.95em}
+.mainNav .gearPair [data-action=shop]{background:#fff19a}
+.mainNav .pair button:after{font-size:1.25em}
+.heroZone button,.heroZone span{flex-shrink:0}
+@media (max-width:815px){
+ .heroLeft button{gap:.34em;padding-inline:.68em;font-size:.95em;white-space:nowrap}
+ .heroLeft .profile{font-size:.94em}
+ .heroZone{left:21%}
+}
+@media (max-width:755px){
+ .heroLeft button{padding-inline:.55em}
+ .heroLeft .missionStar{display:none}
+ .heroLeft .profile{font-size:.88em}
+ .heroZone{left:21.7%}
+}
+@media (max-width:610px){
+ .heroLeft .profile .track{width:9.12em}
+ .heroLeft button{font-size:.9em}
+ .heroZone{gap:.4em}
+}
+@media(max-width:690px),(max-aspect-ratio:1.38){
+ .mainNav .pair button{padding:.75em .52em;font-size:min(1rem,2.07vw);gap:.29em}
+}
+.armory .toolRack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:.69em}
+.armory .toolRack .gunTile{min-width:0;display:flex;justify-content:flex-start;padding:.76em .68em;gap:.55em;font-size:.92em}
+.gunTile svg{width:1.93em;flex:0 0 1.93em;background:var(--night);color:var(--aqua);padding:.27em;border-radius:.59em}
+.gunTile.later svg{background:#495275;color:#e8eaf2}
+.gunTile span{min-width:0;line-height:1.27;overflow-wrap:anywhere}
+.gunTile small{display:block;padding-top:.26em}
+.armory .boxInfo h3{color:var(--aqua);margin:0 0 .29rem}
+.armory .boxInfo p.accent{margin-top:.37em}
+.skinChoice select{max-width:65%;min-width:0}
+.armory .gunActions{gap:.5em}
+.gunActions button,.gunActions button.primary{font-size:.98em;min-width:0;flex:1;padding:.7em .42em;white-space:nowrap}
+@media(max-width:920px){
+ .armory.split{gap:.77em;grid-template-columns:.98fr 1.02fr}
+ .armory .toolRack{gap:.57em}
+ .armory .toolRack .gunTile{flex-direction:column;justify-content:center;font-size:clamp(11px,1.68vw,14px);text-align:center;padding:.57em .29em;gap:.36em}
+ .gunTile svg{width:1.68em;flex-basis:1.68em}
+}
+.shopPage{height:100%;display:flex;flex-direction:column;gap:2.2vmin;align-items:center;padding:var(--edge) max(2.2vw,12px);background:linear-gradient(110deg,#14173586 0%,transparent 20%,#13183580 48%,#10132aab)}
+.shopPage .menuTop{width:100%;flex:none;line-height:1.1}
+.shopPage .menuTop h2{text-shadow:0 2px 4px #10142f}
+.bank{display:inline-flex;align-items:center;gap:.53em;padding:.41em 1.02em .41em .48em;color:#fff4a2;background:var(--night);border-radius:1.95em;font-size:1.05em}
+.bank i{display:grid;place-items:center;background:#ffde49;color:var(--night);font-style:normal;border-radius:50%;width:1.76em;height:1.76em;box-shadow:inset 0 0 0 .16em #ffa337}
+.shopBody{display:grid;grid-template-columns:minmax(0,37%) minmax(0,1fr);min-height:0;flex:1;width:100%}
+.coatStage{position:relative;cursor:grab;min-height:0}
+.coatStage:active{cursor:grabbing}
+.shopSample{position:absolute;bottom:0;left:47%;transform:translateX(-50%);max-width:98%;border-radius:.94em;color:white;padding:.46em .78em .63em;background:#141834eb;text-align:center;display:grid;gap:.36em}
+.shopSample small{color:var(--aqua);white-space:nowrap}
+.shopSample select{border:0;width:100%;padding:.32em .36em;border-radius:.46em;color:var(--night);background:white;min-width:0;font-size:16px}
+.shopSide{min-height:0;display:flex;flex-direction:column;justify-content:center;gap:2.15vmin;padding:0 1vw 1vmin;align-items:stretch;max-width:min(66vw,53rem)}
+.shopSide>.sheet{width:100%;min-height:0;padding:1.1em 1.25em}
+.catalogTitle{display:flex;align-items:center;justify-content:space-between;font-size:1.2em;gap:.5em}
+.catalogTitle small,.earnInfo{font-size:.74em;color:#515775}
+.paintTiles{display:grid;grid-template-columns:repeat(2,1fr);gap:.78em;margin:.9em 0 1.04em}
+.coatItem{min-width:0;padding:.74em .67em;display:flex;justify-content:flex-start;background:#ecf3ff;text-align:left;font-size:1em;line-height:1.18;border-width:2px;border-radius:1em;box-shadow:0 .15em var(--night)}
+.coatItem[aria-pressed=true]{background:var(--aqua)}
+.coatItem small{display:block;margin-top:.32em;opacity:.78}
+.paintChip{flex:0 0 auto;width:2.49em;height:2.49em;border:.17em solid var(--night);border-radius:65% 59% 64% 22%;background:radial-gradient(ellipse at 30% 24%,white 2%,#ffffff70 16%,transparent 17%),linear-gradient(135deg,var(--coat) 0 48%,var(--trim) 48% 63%,var(--under) 63%);box-shadow:inset -.12em -.15em #1d163640}
+.earnInfo{line-height:1.47;font-size:.85em}
+.cashier{display:flex;align-items:center;justify-content:space-between;gap:.61em;padding:.81em 1.17em;background:#121833f7;color:white;flex:none;border:1px solid #acb3d0;border-radius:1.19em}
+.cashier b{display:block;color:var(--aqua)}
+.cashier small{display:block;line-height:1.45;opacity:.92;font-size:.84em;margin-top:.17em}
+.cashier>div+div{flex:none;display:flex;gap:.56em}
+.cashier button,.cashier button.primary{font-size:1em;padding:.76em 1.1em;white-space:nowrap;min-width:0;color:var(--night);border-width:2px}
+.cashier button[disabled]{background:#c4cbe6;color:#474e6a}
+@media(max-width:960px),(max-height:520px){
+ .shopPage{padding:1.94vmin 2.5vmin;gap:1.7vmin}
+ .shopPage .menuTop h2{font-size:1.34em}
+ .shopSide{font-size:clamp(11px,3.33vmin,16px);padding-right:.1em}
+ .shopSide>.sheet{padding:.8em 1em}
+ .paintTiles{gap:.56em;margin:.66em 0 .74em}
+ .coatItem{padding:.43em .51em}
+ .paintChip{width:2.1em;height:2.1em}
+ .cashier{padding:.57em .79em}
+ .cashier button,.cashier button.primary{padding:.58em .76em}
+ .shopSample{padding:.4em .52em .53em;gap:.24em}
+ .shopSample select{padding:.16em .29em;font-size:16px}
+}
+@media(max-width:680px){
+ .shopPage .menuTop{gap:.54em}
+ .shopSample select{font-size:14px}
+ .cashier>div+div{gap:.25em}
+ .cashier button,.cashier button.primary{padding:.52em}
+ .catalogTitle{font-size:1.07em}
+}
+.score div.myScore .rank{box-shadow:0 0 0 1.28px #fff}
+.score div.myScore span{text-decoration:underline;text-decoration-thickness:.105em;text-underline-offset:.13em}
+.scoreMore{font-size:.86em;display:block}
+.scoreMore button{width:100%;box-shadow:none;font-size:1em;padding:.55em .3em;border:1px solid #b3bad2;background:#e9eef6;border-radius:.69em}
+.scoreMore table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.scoreMore th,.scoreMore td{font-size:1em;text-align:right;padding:.46em .08em;border-bottom:1px solid #c8cfe1}
+.scoreMore th:first-child,.scoreMore td:first-child{width:37%;text-align:left;overflow-wrap:anywhere}
+.scoreMore tr.self{background:#edffa7}
+.scoreMore th:nth-child(2){width:22%}
+.scoreMore small{display:block;margin-top:.5em;color:#535d79}
+.cashAward{color:#5d4704;background:#fff19a;border-radius:.4em;padding:0 .4em;white-space:nowrap}
+
+@media(max-width:960px),(max-height:525px){
+ .sheet:has(#skin) .armory .toolRack .gunTile{min-height:0;padding:.43em .42em;gap:.4em;font-size:clamp(11px,1.53vw,15px);flex-direction:row;text-align:left;justify-content:flex-start}
+ .armory .toolRack{gap:.45em}
+ .gunTile svg{width:1.68em;height:1.68em;flex:0 0 1.68em}
+ .gunTile small{padding-top:.07em}
+}
+@media(max-width:760px){
+ .armory .gunTile svg{display:none}
+ .sheet:has(#skin) .armory .toolRack .gunTile{padding:.38em .24em;text-align:center;justify-content:center;font-size:clamp(10.4px,1.73vw,13px)}
+}
+@media(max-width:610px),(max-height:345px){
+ .sheet:has(#skin) .armory.split{grid-template-columns:1.04fr 1fr}
+ .sheet:has(#skin) .tabBar{font-size:.82em;gap:.21em;flex-wrap:wrap}
+ .sheet:has(#skin) .tabBar button{padding:.39em .57em}
+ .sheet:has(#skin) .armory .rows{gap:.26em}
+ .sheet:has(#skin) .armory .boxInfo{padding:.39em .62em}
+ .sheet:has(#skin) .armory .boxInfo h3{font-size:1.05em}
+}
+@media(max-height:395px){
+ .sheet:has(#skin){padding-block:.46rem}
+ .sheet:has(#skin) .armory.split{margin-top:.45rem}
+ .sheet:has(#skin) .armory .rows{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto auto;gap:0 .4em;align-items:center;align-content:start}
+ .armory .skinChoice{display:contents}
+ .armory .skinChoice span{grid-row:2;grid-column:1;margin-top:.22em}
+ .armory .skinChoice select{grid-column:2;grid-row:2/4;max-width:11em}
+ .armory .rows .meta{grid-row:3;grid-column:1;margin-bottom:.19em;line-height:1.24}
+ .armory .boxInfo,.armory .gunActions{grid-column:1/-1}
+ .armory .gunActions button{padding:.5em .35em}
+}
+@media(max-height:345px){
+ .sheet:has(#skin) .armory .toolRack .gunTile{font-size:10.6px;padding:.34em .24em}
+ .sheet:has(#skin) .armory .boxInfo{line-height:1.21}
+ .sheet:has(#skin) .armory.split{margin-top:.3rem}
+ .sheet:has(#skin) .armory .toolRack{gap:.32em}
+}
 </style>
 </head>
 <body>
@@ -849,7 +992,9 @@ const WEAPON_DATA = [
   {name:'スプレッドショット',level:3,range:7.7,interval:.5,damage:18,radius:1.23,cost:8.45,speed:26,trail:.495,ideal:3.2,special:'シールドバブル',desc:'7発の散弾を扇形に発射',sp:'6秒間、ダメージを防ぐバリアを張る'},
   {name:'チャージライフル',level:5,range:26,interval:.31,damage:112,radius:1.93,cost:12.55,speed:110,chargeTime:.66,trail:.98,ideal:13,special:'プリズムレイ',desc:'長押しで溜めて離すか満タンで発射',sp:'正面に壁を貫く巨大な光線を放つ'},
   {name:'ペイントランチャー',level:8,range:14,interval:.66,damage:74,radius:2.16,cost:13.1,speed:21,trail:.31,ideal:7.5,special:'カラーノヴァ',desc:'弧を描く弾が着弾時に爆発',sp:'体の周りに巨大な衝撃波を広げる'},
-  {name:'ツインスプレー',level:12,range:9.3,interval:.083,damage:14,radius:.79,cost:2.12,speed:26,trail:.407,ideal:5,special:'サテライト',desc:'左右交互に速射、移動も俊敏',sp:'6秒間、浮遊砲が両側から援護する'}
+  {name:'ツインスプレー',level:12,range:9.3,interval:.083,damage:14,radius:.79,cost:2.12,speed:26,trail:.407,ideal:5,special:'サテライト',desc:'左右交互に速射、移動も俊敏',sp:'6秒間、浮遊砲が両側から援護する'},
+  {name:'トリオアロー',level:15,range:17.6,interval:.46,damage:31,radius:1.04,cost:9.2,speed:37,trail:.375,ideal:8.1,special:'流星パレード',desc:'3本の矢を扇状に放ち、長い3本の道を作る',sp:'照準方向へ5本の矢を6回続けて放つ'},
+  {name:'ホップディスク',level:24,range:16.8,interval:.36,damage:46,radius:1.59,cost:6.72,speed:22,trail:.73,ideal:7.4,special:'リンクウェーブ',desc:'最初の壁や地面で1回跳ね返る円盤',sp:'自分から3回、周囲を塗る衝撃波が広がる'}
 ]
 const SUB_DATA = [
   {name:'ペイントボム',cost:32,text:'投げて約1秒後に爆発'},
@@ -892,7 +1037,7 @@ const ITEM_DATA=[
 const WEATHER=['','低重力','アイテム大量出現','インクの雨']
 const STAGE_ACTION=['動く歩道','ジャンプ台と上昇気流','クレーン運搬','回転床と加速レール','水流と秘密の抜け道']
 const NET_PROTOCOL = {
-  prefix:'chromatoon-',version:4,hz:15,fragment:4800,historyBatch:88,historyLimit:300000,
+  prefix:'chromatoon-',version:5,hz:15,fragment:4800,historyBatch:88,historyLimit:300000,
   hello:18000,timeout:7500,preload:24000,attempts:5
 }
 
@@ -1399,7 +1544,7 @@ function makeCrew(o,people){
     const team=seatTeam(o,i),chief=o.coop&&i===o.count-1
     if(people[i]&&!chief)return {...human(team),...people[i],team}
     if(chief)return chiefFor(o,team)
-    const bot=cpu(team,o.levels[i-1]??1,Math.floor(Math.random()*6))
+    const bot=cpu(team,o.levels[i-1]??1,Math.floor(Math.random()*WEAPON_DATA.length))
     // 武器とサブの組み合わせに席番号や色の影響が出ないようにする。
     bot.sub=Math.floor(Math.random()*SUB_DATA.length)
     bot.name=CPU_DATA[bot.level].name+'CPU'+(i+1)
@@ -2254,7 +2399,7 @@ class Sim{
     p.lock=gun.interval;p.firing=Math.min(.23,gun.interval*.9);p.shots++
     const power=w===3?.32+.68*p.charge:1
     p.charge=0;p.lastFire=this.elapsed
-    if(w!==1)this.fx.push({kind:'muzzle',owner:p.id,x:p.x,y:p.y+1,z:p.z,team:p.team,size:[1,0,1.52,1.72,1.9,.78][w]})
+    if(w!==1)this.fx.push({kind:'muzzle',owner:p.id,x:p.x,y:p.y+1,z:p.z,team:p.team,size:[1,0,1.52,1.72,1.9,.78,1.19,1.36][w]})
     const dx=Math.sin(p.yaw),dz=-Math.cos(p.yaw)
     if(w===1){
       let reach=0
@@ -2293,9 +2438,9 @@ class Sim{
         }
       }
     }
-    for(let i=0;i<(w===2?7:1);i++){
-      const spread=w===2?(i-3)*.093:w===3?0:(this.rng()-.5)*(w===5?.19:.067)
-      const shift=w===5?(p.shots%2?.36:-.36):0
+    for(let i=0;i<(w===2?7:w===6?3:1);i++){
+      const spread=w===2?(i-3)*.093:w===6?(i-1)*.116:w===3||w===7?0:(this.rng()-.5)*(w===5?.19:.067)
+      const shift=w===5?(p.shots%2?.36:-.36):w===6?(i-1)*.094:0
       const gravity=w===4?19:w===3?.3:3.1
       const vy=-Math.tan(pitch)*gun.speed+(w===4?5.15:w===2?(this.rng()-.5)*2:0)
       this.shots.push({id:++this.nextId,x:p.x-dz*shift,y:p.y+1.1*p.size,z:p.z+dx*shift,owner:p.id,w,
@@ -2334,6 +2479,25 @@ class Sim{
         }
       }
       const hit=this.order.find(q=>q.team!==p.team&&!q.dead&&b.y>q.y-.12&&b.y<q.y+q.height+.12&&(b.x-q.x)**2+(b.z-q.z)**2<(q.radius+.18)**2)
+      // 円盤は最初の固い面でだけ跳ね返る。前の位置まで戻し、壁の実際の法線で反射。
+      if(b.w===7&&!b.hopped&&b.life>.06&&!hit&&(wall||b.y<=floor)&&this.arena.valid(b.x,b.z,.15)){
+        b.hopped=true
+        const x=b.x,z=b.z
+        this.mark(p,x,z,b.radius*.79)
+        if(wall){
+          this.paint.wall(box,x,Math.min(b.y,box.y+box.h),z,p.team,b.radius)
+          b.x-=b.vx*dt/n;b.z-=b.vz*dt/n
+          const ax=x-box.x,az=z-box.z
+          const narrow=box.w*.5-Math.abs(ax*box.c-az*box.s)<box.d*.5-Math.abs(ax*box.s+az*box.c)
+          const nx=narrow?box.c:box.s,nz=narrow?-box.s:box.c
+          const u=2*(b.vx*nx+b.vz*nz)
+          b.vx-=u*nx;b.vz-=u*nz;b.vy=Math.max(b.vy,.37)
+        }else{
+          b.y=floor+.055;b.vy=2.96;b.gravity=17.6
+        }
+        this.fx.push({owner:p.id,kind:'splash',x,y:b.y,z,team:p.team,size:b.radius})
+        continue
+      }
       if(hit||wall||b.y<=floor||b.life<=0||b.x*b.x+b.z*b.z>RADIUS**2){
         if(wall)this.paint.wall(box,b.x,Math.min(b.y,box.y+box.h),b.z,p.team,b.radius*(p.spec.chief?1.5:1))
         if(b.w===4)this.burst(p,b.x,b.z,b.radius,b.damage,Math.max(floor,b.y),'blast')
@@ -2393,7 +2557,9 @@ class Sim{
     if(p.gauge<100||p.specialTime>0)return
     const k=p.spec.weapon
     p.gauge=0;p.spCount++;p.cast=.78;p.special=k
-    p.specialTime=[5,4,6,.84,1,6][k]
+    p.specialTime=[5,4,6,.84,1,6,2,3][k]
+    if(k===6)p.volley=0
+    if(k===7)p.lastWave=-1
     p.spClock=0;p.ink=100
     p.sx=p.x+Math.sin(p.yaw)*6;p.sz=p.z-Math.cos(p.yaw)*6
     this.announce(p.spec.name+'　'+p.gun.special+'！')
@@ -2421,6 +2587,37 @@ class Sim{
       p.spClock=.095
     }
     if(k===1){this.burst(p,p.x,p.z,1.95,39,p.y,'dash');p.spClock=.09}
+    if(k===6){
+      // 一斉射撃は発動後も視点を追う。射線上の壁や敵に通常弾と同じ判定を適用。
+      if(p.volley++>=6)return
+      for(let i=-2;i<=2;i++){
+        const a=p.yaw+i*.14+(p.volley%2?.033:-.033)
+        this.shots.push({id:++this.nextId,x:p.x,y:p.y+1.1*p.size,z:p.z,owner:p.id,w:6,
+          vx:Math.sin(a)*31,vz:-Math.cos(a)*31,vy:-31*Math.tan(p.pitch),gravity:3.1,
+          life:.55,damage:23,radius:1.34,trail:.51,travel:0})
+      }
+      this.fx.push({kind:'muzzle',owner:p.id,x:p.x,y:p.y+1,z:p.z,team:p.team,size:1.72})
+      p.spClock=.32;p.firing=.18
+    }
+    if(k===7){
+      // 輪の先端が通るときにだけ当たる。1波につき1人1回。壁の向こうは守られる。
+      const age=clamp(3-p.specialTime,0,2.999),wave=Math.floor(age),r=.87+(age-wave)*5.45
+      if(p.lastWave!==wave){p.waveHits=0;p.lastWave=wave}
+      const spots=Math.ceil(r*2.32)+3
+      for(let i=0;i<spots;i++){
+        const a=TAU*i/spots+wave*.42,x=p.x+Math.sin(a)*r,z=p.z+Math.cos(a)*r
+        if(!this.line(p.x,p.z,x,z))continue
+        this.mark(p,x,z,1.23)
+        this.field?.splash(p,x,z,.81,6)
+      }
+      for(const q of this.players){
+        if(q.team===p.team||q.dead||(p.waveHits&(1<<q.id)))continue
+        if(Math.abs(distance(p,q)-r)>1.01+q.radius||Math.abs(q.y-p.y)>2.3||!this.line(p.x,p.z,q.x,q.z))continue
+        p.waveHits|=1<<q.id;this.damage(q,45,p)
+      }
+      if(age-wave<.156)this.fx.push({owner:p.id,kind:'nova',x:p.x,y:p.y+.2,z:p.z,team:p.team,size:2.35})
+      p.spClock=.163
+    }
     if(k===5){
       const a=p.specialTime*4
       for(const s of [-1,1]){
@@ -2721,7 +2918,7 @@ class Brain{
       const final=g.left<4,center=area&&p.x*p.x+p.z*p.z<48
       const useful=!!(close||goal||pressure||p.ink<18||center||p.hit)
       u.special=final||[useful,w===1&&(useful||dist<14),!!(engage||defend||p.hit||p.hp<.47*p.maxHp),true,
-        dist<6.23||center&&p.x*p.x+p.z*p.z<22||!!goal&&distance(goal,p)<6||p.ink<18||this.aggressive,!!(engage||useful||dist<16)][w]
+        dist<6.23||center&&p.x*p.x+p.z*p.z<22||!!goal&&distance(goal,p)<6||p.ink<18||this.aggressive,!!(engage||useful||dist<16),!!(aligned&&(engage||defend||goal||pressure)),!!(dist<5.88||center||goal&&distance(p,goal)<6.5)][w]
     }
     if(!engage&&!goal&&!p.reloading&&p.ink<Math.max(12,p.gun.cost*1.7)&&g.paint.owner(p.x,p.z)===own&&!pressure&&w!==3)u.fire=false
   }
@@ -2978,7 +3175,7 @@ class Brain{
         if(Math.abs(angleDiff(enemy.yaw,a))<.43)threat=a
       }
       if(threat===null)for(const b of g.shots){
-        if((b.w!==0&&b.w!==4&&b.w!==5)||g.players[b.owner].team===p.team)continue
+        if((b.w!==0&&b.w!==4&&b.w!==5&&b.w!==6&&b.w!==7)||g.players[b.owner].team===p.team)continue
         const dx=p.x-b.x,dz=p.z-b.z,vel=b.vx*b.vx+b.vz*b.vz
         const t=(dx*b.vx+dz*b.vz)/vel
         if(t<.09||t>.33||t>b.life)continue
@@ -3010,6 +3207,8 @@ class Brain{
     }
     if(lvl===4)this.decisive(g,p,u,enemy,dist,engage,objective,defend)
     // 鬼はミニマップの矢印に向けて照準を回し、貫通光線が届く角度で発動する。
+    if(lvl>=2&&p.spec.weapon===7&&g.left>=4&&distance(p,{x:0,z:0})>6&&!objective&&dist>6.7)u.special=false
+    if(lvl>=2&&p.spec.weapon===6&&g.left>=4&&Math.abs(angleDiff(p.yaw,this.aim))>.51)u.special=false
     if(u.special&&lvl>=3&&p.spec.weapon===3&&!cross&&enemy&&dist<28&&g.left>1.2&&enemy.invincible<=0&&enemy.shield<=0){
       this.aim=Math.atan2(enemy.x-p.x,p.z-enemy.z)
       u.special=Math.abs(angleDiff(p.yaw,this.aim))<Math.atan2(1.72,dist)
@@ -3121,6 +3320,52 @@ function defaults(){
     stats:{games:0,wins:0,painted:0,kills:0,best:0,specials:0,subs:0,areas:0,bosses:0,dailies:0,online:0,uses:[0,0,0,0,0,0],mastery:[0,0,0,0,0,0]},
     stars:Array(30).fill(0),missions:[],daily:[],settings:controlSettings()}
 }
+// 本体のレベルを消費しない。旧セーブも累積XPと宝箱を基に同じクレジットを受け取る。
+const COATS=[
+  ['ピーチソーダ',8,'#ff708a','#ffe8b9','#9c3c6d'],
+  ['夜の水族館',12,'#1d438f','#37fff2','#2a254d'],
+  ['よもぎミルク',12,'#93e896','#fffacf','#306770'],
+  ['オーロラ',18,'#9059eb','#87fcf1','#322777'],
+  ['サンフレア',22,'#ff8028','#ffd655','#83332e'],
+  ['黒曜の星',28,'#312c4c','#ffdb76','#181833']
+]
+const earnedCoins=d=>Math.floor(d.xp/50)+(d.shards??0)*3
+const ownsCoat=(d,i)=>d.shop?.includes(i)??false
+const coins=d=>earnedCoins(d)-(d.shop??[]).reduce((n,i)=>n+COATS[i][1],0)
+function buyCoat(d,i){
+  if(!Number.isInteger(i)||!COATS[i]||ownsCoat(d,i)||coins(d)<COATS[i][1])return false
+  ;(d.shop??=[]).push(i)
+  d.gear.coat=i
+  return true
+}
+// 旧版の6枠は長さを変えない。拡張スロットは入手・使用時にだけ書き込む。
+const activeGun=g=>g.extraWeapon??g.weapon
+function useGun(data,i){
+  if(!Number.isInteger(i)||!WEAPON_DATA[i]||WEAPON_DATA[i].level>level(data.xp))return false
+  if(i<6){data.gear.weapon=i;delete data.gear.extraWeapon}
+  else data.gear.extraWeapon=i
+  return true
+}
+const weaponRecord=(d,w)=>w<6?{uses:d.stats.uses[w],mastery:d.stats.mastery[w],skin:d.gear.skin[w]}:
+  d.extraStats?.[w]??{uses:0,mastery:0,skin:0}
+function extendedSlot(d,w){
+  d.extraStats??={}
+  return d.extraStats[w]??={uses:0,mastery:0,skin:0}
+}
+const weaponSkin=(d,i)=>d.gear.coat===undefined?weaponRecord(d,i).skin:3+d.gear.coat
+function chooseSkin(d,w,s){
+  if(!Number.isInteger(s)||s<0||!WEAPON_DATA[w])return false
+  if(s>=3){
+    if(!ownsCoat(d,s-3))return false
+    d.gear.coat=s-3
+  }else{
+    if(s>=mastery(weaponRecord(d,w).mastery))return false
+    delete d.gear.coat
+    if(w<6)d.gear.skin[w]=s
+    else extendedSlot(d,w).skin=s
+  }
+  return true
+}
 const level=xp=>LEVEL_DATA.thresholds.filter(n=>n<=xp).length
 const mastery=points=>LEVEL_DATA.mastery.filter(n=>n<=points).length
 const starSum=data=>data.stars.reduce((a,b)=>a+b,0)
@@ -3147,7 +3392,7 @@ const missions=[
   ['みんなで初対戦','online',1,125],['星の王冠','stars',90,650]
 ]
 const statUnit={games:'試合',wins:'勝',painted:'m²',kills:'撃破',best:'コンボ',specials:'必殺技',subs:'サブ使用',areas:'エリア勝利',types:'種類使用',stars:'個の星',dailies:'日達成',bosses:'ボス撃破',online:'対人戦'}
-const measure=(data,k)=>k==='types'?data.stats.uses.filter(Boolean).length:k==='stars'?starSum(data):data.stats[k]
+const measure=(data,k)=>k==='types'?WEAPON_DATA.filter((_,i)=>weaponRecord(data,i).uses>0).length:k==='stars'?starSum(data):data.stats[k]
 // 旧版と同じ30個の番号で保存。遠出に必要な時間を取り、後半は中央争奪と連続塗りを重視する。
 const goals=[
   ['paint',18],['combo',10],['kill',1],['win',1],['area',18],
@@ -3199,9 +3444,10 @@ function finish(game,id,data){
   if(game.opt.practice)return null
   const p=game.players[id],w=p.spec.weapon,stats=data.stats
   const win=game.winning(p.team),stars=grade(game,p),before=level(data.xp)
-  const gain=xpFor(game,p),oldMastery=mastery(stats.mastery[w])
+  const gain=xpFor(game,p),oldMastery=mastery(weaponRecord(data,w).mastery),money=coins(data)
   stats.games++;stats.wins+=+win;stats.painted+=Math.round(p.painted);stats.kills+=p.kills
-  stats.uses[w]++;stats.mastery[w]+=gain.base
+  if(w<6){stats.uses[w]++;stats.mastery[w]+=gain.base}
+  else{const slot=extendedSlot(data,w);slot.uses++;slot.mastery+=gain.base}
   stats.best=Math.max(stats.best,p.bestCombo);stats.specials+=p.spCount;stats.subs+=p.subCount
   if(game.opt.area&&win)stats.areas++
   if(game.opt.network)stats.online++
@@ -3235,8 +3481,8 @@ function finish(game,id,data){
     if(!data.bossWins)unlocked.push('称号「'+CHIEF_TITLE+'」')
     data.bossWins=(data.bossWins||0)+1
   }
-  if(mastery(stats.mastery[w])>oldMastery)unlocked.push(p.gun.name+'の新色')
-  game.receipt={...gain,bonus,total,before,after,achieved,unlocked,stars,win}
+  if(mastery(weaponRecord(data,w).mastery)>oldMastery)unlocked.push(p.gun.name+'の新色')
+  game.receipt={...gain,bonus,total,before,after,achieved,unlocked,stars,win,coins:coins(data)-money}
   return game.receipt
 }
 function validate(data){
@@ -3251,6 +3497,16 @@ function validate(data){
   if(data.gear?.bossTitle!==undefined)check(typeof data.gear.bossTitle==='boolean'&&(!data.gear.bossTitle||data.bossWins>0))
   const lv=level(data.xp),g=data.gear,s=data.stats,c=data.settings
   check(g&&s&&c&&int(g.weapon,5)&&WEAPON_DATA[g.weapon].level<=lv&&int(g.sub,2))
+  if(g.extraWeapon!==undefined)check(int(g.extraWeapon,WEAPON_DATA.length-1)&&g.extraWeapon>=6&&WEAPON_DATA[g.extraWeapon].level<=lv)
+  if(data.extraStats!==undefined){
+    check(data.extraStats&&typeof data.extraStats==='object'&&!Array.isArray(data.extraStats))
+    for(const [key,slot] of Object.entries(data.extraStats)){
+      const id=Number(key)
+      check(String(id)===key&&int(id,WEAPON_DATA.length-1)&&id>=6&&slot&&int(slot.uses)&&int(slot.mastery)&&int(slot.skin,2)&&slot.skin<mastery(slot.mastery))
+    }
+  }
+  if(data.shop!==undefined)check(Array.isArray(data.shop)&&data.shop.length<=COATS.length&&new Set(data.shop).size===data.shop.length&&data.shop.every(i=>int(i,COATS.length-1))&&coins(data)>=0)
+  if(g.coat!==undefined)check(int(g.coat,COATS.length-1)&&ownsCoat(data,g.coat))
   if(g.rainbow!==undefined)check(typeof g.rainbow==='boolean'&&(!g.rainbow||lv>=RAINBOW_LEVEL))
   check(array(data.stars,30,3)&&array(s.uses,6)&&array(s.mastery,6))
   for(const key of Object.keys(defaults().stats))if(!['uses','mastery'].includes(key))check(int(s[key]))
@@ -3728,8 +3984,10 @@ class AudioRoom{
       case 'go':tune([69,76,81],'brass',.223,.045,.189);hit('crash',.16);break
       case 'end':tune([74,74,67],'reed',.28,.143,.225);break
       case 'muzzle':{
-        const rate=[1.1,.81,.73,1.79,.52,1.42][extra]||1
+        const rate=[1.1,.81,.73,1.79,.52,1.42,1.27,.88][extra]||1
         hit('pop',.345,rate);hit('splat',.15,rate*1.33,.025)
+        if(extra===6)gliss(940,1460,.113,.127,.01,'triangle')
+        if(extra===7)gliss(842,176,.23,.155,.01,'sine')
         if(extra===3)gliss(1660,215,.37,.227,.02,'triangle')
         if(extra===2||extra===4)hit('boom',.428,1.37)
         break
@@ -3814,7 +4072,7 @@ const numberIn=(x,n)=>Number.isFinite(x)&&Math.abs(x)<=n
 function publicPilot(spec,rank){
   if(!spec||!inRange(rank,LEVEL_DATA.max)||rank===0)return null
   const {name,hero,style,weapon,sub,parts,skin,stamps}=spec
-  if(!name||nameOf(name)!==name||!inRange(hero,3)||!inRange(weapon,5)||WEAPON_DATA[weapon].level>rank||!inRange(sub,2)||!inRange(skin,2))return null
+  if(!name||nameOf(name)!==name||!inRange(hero,3)||!inRange(weapon,WEAPON_DATA.length-1)||WEAPON_DATA[weapon].level>rank||!inRange(sub,2)||!inRange(skin,2+COATS.length))return null
   const ok=(a,n,limit)=>Array.isArray(a)&&a.length===n&&a.every(j=>inRange(j,limit))
   if(!ok(style,4,4)||!style.every((j,i)=>LEVEL_DATA.looks[i][j]?.[1]<=rank))return null
   if(!Array.isArray(parts)||parts.length>3||new Set(parts).size!==parts.length||!parts.every(j=>inRange(j,5)&&LEVEL_DATA.parts[j][1]<=rank))return null
@@ -3825,7 +4083,7 @@ function matchAvatar(spec,i,opt){
   const n=opt.players.length,team=seatTeam(opt,i,n),chief=opt.coop&&i===n-1
   if(!spec||typeof spec!=='object')return null
   if(spec.level!==null){
-    if(!inRange(spec.level,4)||!inRange(spec.weapon,5))return null
+    if(!inRange(spec.level,4)||!inRange(spec.weapon,WEAPON_DATA.length-1))return null
     if(chief)return chiefFor(opt,team)
     const bot=cpu(team,spec.level,spec.weapon)
     if(inRange(spec.sub,SUB_DATA.length-1))bot.sub=spec.sub
@@ -4129,11 +4387,11 @@ class GuestFeed{
       return items
     }
     const targets=list(d.players,ACTOR_FIELDS,g.players.length)
-    if(targets.length!==g.players.length||targets.some(p=>!inRange(p.stamp,8)||!inRange(p.special,5)||!inRange(p.pick,3)||!inRange(p.running,1)||!inRange(p.windDown,1)||!numberIn(p.pace,60)||!inRange(p.track,7)||!numberIn(p.flight,2)||!inRange(p.lootXP,250)||!inRange(p.shards,5)||!inRange(p.home,5)))throw Error('プレイヤー')
+    if(targets.length!==g.players.length||targets.some(p=>!inRange(p.stamp,8)||!inRange(p.special,WEAPON_DATA.length-1)||!inRange(p.pick,3)||!inRange(p.running,1)||!inRange(p.windDown,1)||!numberIn(p.pace,60)||!inRange(p.track,7)||!numberIn(p.flight,2)||!inRange(p.lootXP,250)||!inRange(p.shards,5)||!inRange(p.home,5)))throw Error('プレイヤー')
     const shots=list(d.shots,PROJECTILE_FIELDS,288),tools=list(d.tools,TOOL_FIELDS,20),items=list(d.items,ITEM_FIELDS,18)
     const fx=list(d.fx,EFFECT_FIELDS,96)
     if(shots.concat(tools).some(e=>!inRange(e.owner,g.players.length-1)||!inRange(e.id,1e6))||
-       tools.some(t=>!['bomb','wall','spray'].includes(t.kind))||items.some(b=>!inRange(b.type,3)||!inRange(b.id,1e6))||
+       shots.some(s=>!inRange(s.w,WEAPON_DATA.length-1))||tools.some(t=>!['bomb','wall','spray'].includes(t.kind))||items.some(b=>!inRange(b.type,3)||!inRange(b.id,1e6))||
        fx.some(e=>!inRange(e.team,4)||e.owner!==-1&&!inRange(e.owner,g.players.length-1)))throw Error('装備')
     if(!Array.isArray(d.logs)||d.logs.length>4||d.logs.some(m=>!numberIn(m[0],421)||typeof m[1]!=='string'||m[1].length>100))throw Error('通知')
     for(const changes of this.queued)applyPaint(g,changes)
@@ -9039,7 +9297,7 @@ function makeClothes(a,b,c,accent,person,style){
   part('#254e6d',[[-.143,.15,.13],[.146,.15,.13]],{line:.002})
   a.loft(b.fluid,accent,[[0,.149,.131],[.012,.157,.139],[.274,.157,.139],[.292,.145,.136]],{shape:.68,type:6,line:.001,uv:(u,t)=>[u,t*.84]})
   for(const s of [-1,1]){
-    part(pearl,[[-.041,.153,.13],[-.024,.182,.14],[.017,.178,.139],[.041,.154,.125]],{move:V(0,.171*s,0)})
+    part(c.plate??pearl,[[-.041,.153,.13],[-.024,.182,.14],[.017,.178,.139],[.041,.154,.125]],{move:V(0,.171*s,0)})
     a.stroke(tank,navy,[[s*.158,-.183,.044,.025],[s*.162,-.066,.046,.019],[s*.159,.179,.046,.022]],{line:.0027})
   }
   for(let j=0;j<5;j++)a.stroke(tank,pearl,[[-.099,-.1+j*.052,.126,.005],[-.046+(j===2?.035:0),-.1+j*.052,.139,.005]],{n:6,line:.001})
@@ -9048,7 +9306,7 @@ function makeClothes(a,b,c,accent,person,style){
   part(trim,[[.211,.059,.054],[.237,.067,.054],[.254,.067,.051],[.263,.047,.043]])
 }
 function makeGun(a,b,w,side,paint,skin){
-  const steel='#536386',body=[pearl,'#ff8572','#ffd65d'][skin]??pearl
+  const coat=COATS[skin-3],steel=coat?.[4]??'#536386',body=coat?.[2]??[pearl,'#ff8572','#ffd65d'][skin]??pearl
   const hand=b['weapon'+side],small=w===5
   const front=new T.Euler(-Math.PI/2,0,0)
   const across=new T.Euler(0,0,-Math.PI/2)
@@ -9081,6 +9339,51 @@ function makeGun(a,b,w,side,paint,skin){
       }
     }
     a.stroke(hand,paint,[[0,.015,-.149,.041],[0,-.016,-.264,.052],[0,-.079,-.5,.051]],{type:2,n:9})
+    return
+  }
+  if(w===6||w===7){
+    const ribbon=coat?.[3]??copper
+    const arc=(col,path,t=hand,w=.002)=>a.stroke(t,col,path,{type:2,line:w,n:a.hi?10:6,smooth:a.hi?3:1})
+    // 両機ともハンドルから先を専用の曲面で造形。カートリッジと弓弦は別の骨で動かす。
+    part(inkBlack,[[-.151,.034,.05],[-.128,.042,.066],[.106,.053,.072],[.175,.037,.041]],0,0,.63,new T.Euler(.25,0,0),0,1)
+    part(steel,[[-.17,.052,.052],[-.112,.084,.081],[.201,.075,.085],[.475,.045,.038]],0,.106,.55)
+    part(body,[[-.125,.085,.08],[-.07,.115,.099],[.051,.108,.108],[.192,.091,.08],[.304,.081,.048]],0,.13,.64)
+    part(paint,[[-.188,.033],[-.16,.092],[-.101,.098],[-.055,.094]],0,.119,.83)
+    if(w===6){
+      // 3本同時に射出する腕弓。外側の2本は少し短く、中央だけ照準用の羽根を載せる。
+      for(const s of [-1,1]){
+        arc(inkBlack,[[.035*s,.119,-.269,.081],[.176*s,.118,-.328,.069],[.349*s,.159,-.252,.054],[.493*s,.159,-.099,.029],[.548*s,.142,-.037,.014]])
+        arc(body,[[.024*s,.153,-.288,.072],[.175*s,.147,-.365,.079],[.324*s,.18,-.313,.061],[.458*s,.18,-.178,.039],[.527*s,.147,-.092,.02]])
+        arc(paint,[[.145*s,.188,-.398,.039],[.276*s,.209,-.378,.04],[.446*s,.213,-.272,.028],[.559*s,.161,-.195,.002]])
+        arc(ribbon,[[.173*s,.164,-.435,.011],[.256*s,.189,-.413,.01],[.333*s,.199,-.376,.003]])
+        arc(paint,[[.458*s,.16,-.139,.009],[.506*s,.17,-.071,.034],[.558*s,.149,-.03,.027],[.581*s,.145,.015,.002]])
+        arc(inkBlack,[[.545*s,.145,-.024,.006],[.275*s,.16,.035,.008],[0,.16,.1,.005]],b.feed,.0005)
+      }
+      for(let i=-1;i<=1;i++){
+        const x=i*.096,z=i?.476:.609
+        part(steel,[[.103,.026],[.316,.042],[z,.028]],x,.143,.62)
+        arc(paint,[[x,.186,.071,.011],[x,.183,-.184,.018],[x,.178,-z,.021]],b.feed)
+        a.loft(b.feed,paint,[[z-.059,.007],[z-.026,.053],[z+.022,.049],[z+.122,.002]],{move:V(x,.178,0),rot:front,type:2,shape:.6,n:7,smooth:1,line:.002})
+        arc(ribbon,[[x,.134,-.13,.009],[x,.246,-.127,.024],[x,.284,-.042,.002]])
+      }
+    }else{
+      // 帯の模様が回転を示すフライホイール。左右のレールの間に塗装した円盤を保持。
+      const dish=(col,rows,w=.002)=>a.loft(b.feed,col,rows,{type:2,n:a.hi?36:a.detail?20:12,smooth:1,line:w})
+      dish(inkBlack,[[-.047,.092],[-.027,.211],[-.012,.228],[.022,.225],[.038,.177],[.05,.121]])
+      dish(paint,[[-.017,.194],[0,.24],[.014,.236],[.021,.2]],.001)
+      dish(body,[[.022,.185],[.041,.181],[.059,.134],[.07,.048],[.072,.009]])
+      dish(ribbon,[[.054,.099],[.069,.096],[.075,.077]])
+      dish(paint,[[.072,.063],[.079,.048],[.08,.003]])
+      for(let j=0;j<6;j++){
+        const t=TAU*j/6
+        arc(j%2?paint:ribbon,[[.088,.071,.38,.007],[.116,.06,.156,.018],[.153,.052,-.047,.023],[.182,.043,-.106,.002]].map(([r,y,u,v])=>[Math.sin(t+u)*r,y,Math.cos(t+u)*r,v]),b.feed,.0008)
+      }
+      for(const s of [-1,1]){
+        arc(steel,[[.062*s,.064,-.089,.055],[.172*s,.082,-.222,.054],[.226*s,.062,-.316,.05],[.273*s,.076,-.468,.044],[.239*s,.099,-.601,.009]])
+        arc(body,[[.087*s,.171,-.105,.042],[.18*s,.161,-.17,.059],[.271*s,.159,-.318,.063],[.286*s,.151,-.486,.052],[.233*s,.16,-.638,.004]])
+        arc(paint,[[.186*s,.194,-.167,.008],[.245*s,.211,-.277,.026],[.29*s,.201,-.442,.021],[.273*s,.185,-.542,.003]])
+      }
+    }
     return
   }
   const length=[.54,0,.49,.94,.61,.36][w],r=[.105,0,.141,.068,.179,.081][w]
@@ -9232,6 +9535,8 @@ function makeRig(p,hi=false,detail=true){
     c.hair=CAST[style[0]].hair;c.light=CAST[style[0]].light;c.deep=CAST[style[0]].deep
   }
   if(style[2])c.jacket=[null,'#ffefce','#342642','#397aed'][style[2]]
+  const coat=COATS[p.spec.skin-3]
+  if(coat){c.stripe=coat[3];c.plate=coat[2]}
   if(p.spec.chief)Object.assign(c,{hair:'#4631ad',light:'#e379ff',deep:'#161333',jacket:'#341932',stripe:'#ffbb35'})
   const a=new Atelier(hi,detail||hi),b=a.bonesByName
   a.bone('base',null)
@@ -9253,6 +9558,8 @@ function makeRig(p,hi=false,detail=true){
     a.bone('weapon'+s,b['hand'+s])
   }
   a.bone('roller',b.weapon1,0,-.22,-1.08)
+  if(p.spec.weapon===6)a.bone('feed',b.weapon1)
+  if(p.spec.weapon===7)a.bone('feed',b.weapon1,0,.147,-.398)
   const key=[person,p.team,p.spec.weapon,p.spec.skin||0,Number(!!p.spec.charm),+!!p.spec.chief,+hi,+a.detail,+(settings.quality===3),...style.slice(0,3)].join(',')
   const g=tailoredMesh(key,()=>{
     a.farIndex=[]
@@ -9414,8 +9721,8 @@ function poseRig(group,p,time,dt,state='play',greeting=0){
     shoe.rotation.set(-strideAngle*.57+bend*.25+.042,.118*s,0)
     if(!theater&&p.kart){leg.rotation.set(1.23,.01,.22*s);knee.rotation.x=-1.32;shoe.rotation.x=.15}
     const kick=strike*(g!==5||s===(p.shots%2?1:-1)?1:0)
-    const held=mid||g===5,aim=[.43,.39,.48,.61,.33,.46][g]+kick*[.32,.091,.47,.39,.52,.27][g]+charge*.36
-    const twoHands=(g===1||g===3||g===4)&&!mid
+    const held=mid||g===5,aim=[.43,.39,.48,.61,.33,.46,.49,.37][g]+kick*[.32,.091,.47,.39,.52,.27,.24,.45][g]+charge*.36
+    const twoHands=(g===1||g===3||g===4||g===6||g===7)&&!mid
     const supporting=twoHands?(1-clamp(armThrow))*(1-cast)*(1-celebrate):0
     const right=(held?aim:.012)+s*step*(held?.265:.69+.24*sprint)*(roll?.37:1)+air*(held?.42:.74)+cast*(held?1.63:2.34)+supporting*(roll?.54:.81)
     const show=celebrate*((variant===0&&!mid)?2.35:variant===1?1.82:mid?.12:.7)+waltz*.81*s+(mid?1.67:.28)*dance+(.44+.43*breathe)*cheer
@@ -9441,7 +9748,7 @@ function poseRig(group,p,time,dt,state='play',greeting=0){
       hand.rotation.z+=wind*(-.32*pull+.27*follow)
     }
     const weapon=b['weapon'+s]
-    const recoil=[.10,.025,.23,.16,.28,.077][g]*kick
+    const recoil=[.10,.025,.23,.16,.28,.077,.115,.177][g]*kick
     const idleSet=lobby+win+loss
     weapon.rotation.y=T.MathUtils.lerp(twoHands?.16:mid&&g===3?.18:mid?.032:-.032,g===5?-.24*s:roll?.11:.28+.14*rig.person+.09*regrip,clamp(idleSet))
     weapon.rotation.x=(roll?.13:-.07)+(held?recoil:0)-.27*loss+celebrate*.24
@@ -9481,7 +9788,8 @@ function poseRig(group,p,time,dt,state='play',greeting=0){
   const steady=set('steady',!theater&&died<.12&&hurt<.16&&cast<.14&&returning<.16?1:0,19)
   // 大きなローラーは待機画面で体の横に立てて持つ。柄を握ったままヘッドの高さを保つ。
   const aimGun=(s)=>{
-    if(!carry&&!podium&&steady<.001)return
+    const exhibit=g>=6&&(state==='home'||state==='poster')
+    if(!carry&&!podium&&!exhibit&&steady<.001)return
     const gun=b['weapon'+s]
     const mount=rig.mount??=new T.Quaternion(),tip=rig.tip??=V()
     mount.identity();tip.copy(gun.position)
@@ -9492,10 +9800,14 @@ function poseRig(group,p,time,dt,state='play',greeting=0){
     }
     const hit=(g!==5||s===(p.shots%2?1:-1))?strike:0
     const firingAngle=g===4?Math.atan(5.15/WEAPON_DATA[4].speed-Math.tan(pitch)):-pitch
-    let angle=firingAngle+hit*[.071,0,.139,.104,.164,.059][g]
+    let angle=firingAngle+hit*[.071,0,.139,.104,.164,.059,.059,.131][g]
     let rollZ=((g===5?s*.095:.018)+.22*bank+.035*hit)*s
     let yaw=0
-    if(podium&&!roll){
+    if(exhibit){
+      angle=(g===6?-.25:-.16)+.038*breathe-.17*regrip
+      yaw=(g===6?.51:.72)+.054*sway
+      rollZ=g===6?-.078:.24
+    }else if(podium&&!roll){
       const high=smooth((tip.y-.76)/.52)
       angle=-.44+high*1.03+.067*breathe
       yaw=-s*(.64+.091*sway+.15*high)
@@ -9516,12 +9828,12 @@ function poseRig(group,p,time,dt,state='play',greeting=0){
     }
     const goal=rig.goal??=new T.Quaternion(),euler=rig.euler??=new T.Euler()
     goal.setFromEuler(euler.set(angle,yaw,rollZ,'YXZ'))
-    gun.quaternion.slerp(mount.invert().multiply(goal),carry||podium?1:steady)
+    gun.quaternion.slerp(mount.invert().multiply(goal),carry||podium||exhibit?1:steady)
   }
   if(g===5)aimGun(-1)
   // 大型武器の補助グリップに左の掌を合わせる2節の逆運動学。
   // 肩と手首の中間に肘の支点を決め、腕の長さを保ったまま追従させる。
-  const link=set('contact',[1,2,3,4].includes(g)&&died<.1&&loss<.1&&(carry||celebrate<.08)&&toss<=0&&cast<.18?1:0,18)
+  const link=set('contact',[1,2,3,4,6,7].includes(g)&&died<.1&&loss<.1&&(carry||celebrate<.08)&&toss<=0&&cast<.18?1:0,18)
   if(link>.001){
     const right=b.arm1,gun=b.weapon1,left=b['arm-1'],forearm=b['elbow-1']
     const evolve=(bone,z)=>bone.rotation.z+=(z-bone.rotation.z)*link
@@ -9535,7 +9847,7 @@ function poseRig(group,p,time,dt,state='play',greeting=0){
       while(bone!==b.chest){p.applyQuaternion(bone.quaternion).add(bone.position);bone=bone.parent}
       return p
     }
-    const point=local(gun,V(roll?-.05:-.089,roll?-.009:.052,roll?-.123:g===3?-.161:-.098))
+    const point=local(gun,V(roll?-.05:-.089,roll?-.009:.052,roll?-.123:g===3||g>=6?-.161:-.098))
     const upper=b['elbow-1'].position,lower=b['hand-1'].position
     const l1=upper.length(),l2=lower.length()
     const delta=point.sub(left.position)
@@ -9552,6 +9864,8 @@ function poseRig(group,p,time,dt,state='play',greeting=0){
     b['hand-1'].rotation.x-=.48*link
   }else aimGun(1)
   b.roller.rotation.x-=dt*speed*3.7
+  if(g===7)b.feed.rotation.y+=dt*(2.2+24*strike)
+  if(g===6)b.feed.position.z=(1-strike)*.041-strike*.096
   // ボーンごとに前の姿勢から最短弧をたどり、急な入力で跳ねた角速度を抑える。
   if(!rig.previous)rig.previous=rig.skel.bones.map(b=>b.quaternion.clone())
   for(const bone of rig.skel.bones){
@@ -9882,7 +10196,7 @@ function muzzleTexture(){
 function nozzle(actor,p,out){
   const w=p.spec.weapon
   const hand=actor.userData.rig.b[w===5&&p.shots%2===0?'weapon-1':'weapon1']
-  return hand.localToWorld(out.set(0,.114,-[.57,0,.544,1.013,.685,.401][w]))
+  return hand.localToWorld(out.set(0,.114,-[.57,0,.544,1.013,.685,.401,.731,.627][w]))
 }
 function sightLine(sight,sim,p,actor,time){
   const vx=Math.sin(p.yaw),vz=-Math.cos(p.yaw),fall=Math.tan(p.pitch)
@@ -10785,7 +11099,7 @@ class Gadgets extends T.Group{
         bubble.scale.setScalar(p.size*(p.shield?1.3:1.08))
         bubble.material.uniforms.power.value=p.shield?1.04:.46
       }
-      orbit.visible=on&&p.special===5
+      orbit.visible=on&&(p.special===5||p.special===6)
       if(orbit.visible){
         orbit.rotation.y=p.specialTime*4;orbit.position.set(p.x,p.y+1.46,p.z)
         for(const o of orbit.children){o.rotation.y=-p.yaw-orbit.rotation.y;o.position.y=.116*Math.sin(this.clock.value*4+o.position.z)}
@@ -10797,10 +11111,10 @@ class Gadgets extends T.Group{
         ray.rotation.set(Math.PI/2,-p.ray,0,'YXZ')
         ray.scale.x=ray.scale.z=p.specialTime*1.5
       }
-      shock.visible=on&&(p.special===4||p.special===1)
+      shock.visible=on&&(p.special===4||p.special===1||p.special===7)
       if(shock.visible){
         shock.position.set(p.x,p.y+.24,p.z)
-        shock.scale.setScalar(p.special===4?clamp((1-p.specialTime)*2)*6.6:1.88)
+        shock.scale.setScalar(p.special===7?.87+((3-p.specialTime)%1)*5.45:p.special===4?clamp((1-p.specialTime)*2)*6.6:1.88)
       }
       rain.visible=on&&p.special===0
       curtain.visible=rain.visible
@@ -10871,6 +11185,9 @@ class View{
       event.preventDefault()
       if(this.lost)return
       this.lost=true
+      // 銃口とアイテムの Sprite は全会場で同じ形状を共有する。復旧後の描画環境に
+      // 古いバッファーの解放処理を持ち越さないよう、失われた時点で登録を外す。
+      this.splashes?.flashes[0]?.light.geometry.dispose()
       controls?.reset()
       if(mode==='play'&&!sim.opt.network)pause()
       this.banner=document.createElement('div')
@@ -10914,7 +11231,7 @@ class View{
     this.camera.fov=this.baseFov+(this.runLens||0);this.camera.updateProjectionMatrix()
     this.left=ui.offsetLeft;this.top=ui.offsetTop
     this.safeWidth=ui.clientWidth;this.safeHeight=ui.clientHeight;this.tagDensity=Math.max(1,devicePixelRatio||1)
-    if(mode==='play')vitalsSize()
+    if(mode==='play'||mode==='intro'&&hud?.preparing===sim)vitalsSize()
     if(settings.quality)this.fxLevel=Math.min(this.fxLevel,settings.quality-1)
     const size=this.fxLevel===2?(settings.quality===3?2048:1536):768
     if(this.sun.shadow.mapSize.x!==size){
@@ -11028,7 +11345,7 @@ class View{
       sim.arena.cargo=sim.arena.boxes.filter(b=>b.kind==='moving')
       this.world.arena=sim.arena
     }
-    if(mode==='home'||mode==='title'||mode==='result'){
+    if(mode==='home'||mode==='title'||mode==='shop'||mode==='result'){
       const hero=sim.players[0]
       hero.x=hero.z=0;hero.y=sim.arena.height(0,0)
     }
@@ -11043,7 +11360,7 @@ class View{
     this.actors=sim.players.map(p=>{
       // 高画質では近距離で大写しになる本人・巨大ボスを最高密度で造形。
       // 相手は衣装の細部を保ったまま、断面の分割数と顔の転送量を抑える。
-      const heroDetail=mode==='home'||mode==='title'||mode==='result'||settings.quality===3&&(p.id===me||p.spec.boss)
+      const heroDetail=mode==='home'||mode==='title'||mode==='shop'||mode==='result'||settings.quality===3&&(p.id===me||p.spec.boss)
       const a=makeRig(p,!!heroDetail,p.id===me||settings.quality>=2)
       const shade=makeFootShade(this.game)
       this.game.add(a)
@@ -11263,7 +11580,7 @@ class View{
     const matrix=new T.Matrix4(),axis=V(0,1,0),dir=V(),pt=V(),scale=V(),turn=new T.Quaternion()
     for(const b of sim.shots){
       const m=this.bullets[b.owner]
-      const r=b.w===4?.28:b.w===3?.19:.14
+      const r=b.w===4?.28:b.w===3?.19:b.w===6?.099:b.w===7?.23:.14
       dir.set(b.vx,b.vy,b.vz).normalize();turn.setFromUnitVectors(axis,dir)
       const flash=this.splashes.flashes[b.owner]
       const lag=sim.delay||0
@@ -11275,7 +11592,7 @@ class View{
         const a=1-clamp(d/(b.w===3?5.7:2.86))
         if(a>0)pt.addScaledVector(flash.bias,a*a)
       }
-      if(m.count<128)m.setMatrixAt(m.count++,matrix.compose(pt,turn,scale.set(r,r*(b.w===4?1.21:1.7),r)))
+      if(m.count<128)m.setMatrixAt(m.count++,matrix.compose(pt,turn,scale.set(r,r*(b.w===4?1.21:b.w===6?3.26:b.w===7?.64:1.7),b.w===7?r*.33:r)))
     }
     // ブラウザによってはコンパイル後も最初の描画まで転送を待つ。登場時に一度だけ
     // 画面外の弾と銃口の光を渡し、初弾でパイプラインの準備を待たせない。
@@ -11700,7 +12017,11 @@ function updateVitals(p){
     b.parentElement.setAttribute('aria-valuenow',String(Math.round(val/10)))
   }
 }
-function buildHUD(container=ui){
+function connectControls(){
+  controls=new Controls(hud.root,settings,pause)
+  controls.yaw=sim.players[me].yaw;controls.pitch=sim.players[me].pitch
+}
+function buildHUD(container=ui,preparing=false){
   container.innerHTML='<div class="hud">'+
     scoreWing()+'<div class="timer"></div><canvas width="216" height="216" class="mini"></canvas>'+
     action('Ⅱ','pause','system')+'<div class="reticle"></div><div class="hudInfo"></div>'+
@@ -11710,10 +12031,11 @@ function buildHUD(container=ui){
     (studio||canTouch()?buttons(studio??settings):'<div class="pcHelp">移動 WASD　走る Shift＋移動　射撃 左クリック<br>跳ぶ 空白　サブ Q／右クリック　必殺 E　停止 Esc</div>')+'</div>'
   hud={root:$('.hud'),keys:[...document.querySelectorAll('.hud .touch')],pcHelp:$('.pcHelp'),meter:$('.meter'),pause:$('.system'),stick:$('.hud .stick'),rate:$('.fpsReadout'),mapEdge:mapEdge(sim.arena),signals:$('.signals'),perks:$('.perks'),news:$('.newsStrip'),tags:[...document.querySelectorAll('.nameTag')],reticle:$('.reticle'),combo:$('.combo'),log:$('.gameLog'),weapon:$('.weaponInfo'),score:$('.score'),bars:[...document.querySelectorAll('.meter .track b')],timer:$('.timer'),mini:$('.mini').getContext('2d'),info:$('.hudInfo')}
   $('.hud').classList.toggle('thin',view.fxLevel<=0)
-  if(!studio){
-    controls=new Controls(hud.root,settings,pause)
-    controls.yaw=sim.players[me].yaw;controls.pitch=sim.players[me].pitch
-  }
+  if(preparing){
+    hud.preparing=sim
+    hud.root.classList.add('arriving')
+    hud.root.setAttribute('inert','')
+  }else if(!studio)connectControls()
   if(sim.field&&!studio){
     const mini=hud.mini.canvas
     mini.dataset.ui='';mini.dataset.action='map'
@@ -11769,7 +12091,7 @@ function updateHUD(){
     hud.scoreResize=!!hud.order&&ranking.some(q=>!hud.titles?.includes(q.spec.name))
     hud.titles=ranking.map(q=>q.spec.name)
     hud.order=order
-    hud.score.innerHTML=ranking.map(q=>'<div style="color:'+palette[q.team]+'"><i class="rank" style="background:'+palette[q.team]+'"></i><span>'+safe(q.spec.name)+'</span><b></b>'+(sim.opt.area?'<em></em>':'')+'</div>').join('')
+    hud.score.innerHTML=ranking.map(q=>'<div class="'+(q.id===me?'myScore':'')+'" style="color:'+palette[q.team]+'"><i class="rank" style="background:'+palette[q.team]+'"></i><span>'+safe(q.spec.name)+'</span><b></b>'+(sim.opt.area?'<em></em>':'')+'</div>').join('')
     hud.rows=Array.from(hud.score.children,o=>[o.firstChild,o.children[2],o.children[3]])
   }
   const digits=scoreDecimals(sim)
@@ -12050,7 +12372,12 @@ function start(opt=options()){
     $('.arrival .venue').innerHTML='<small>'+d.name+'　／　協力戦</small><strong>鬼神ボス</strong><b>体力 3倍　塗り 1.5倍</b><i>味方と挟み撃ちで攻めよう！</i>'
   }
   if(opt.network){arrival.parentElement.classList.add('sync');arrival.textContent='みんなの準備を待っています…'}
-  if(opt.practice)beginPlay()
+  if(opt.practice){beginPlay();return}
+  // 表示の組み立てと寸法の計算は会場の読み込み中に済ませる。入力の登録は開始時だけ。
+  const card=arrival.parentElement
+  buildHUD(ui,true)
+  ui.append(card)
+  last=performance.now()
 }
 function readyEntrance(){
   if(mode==='intro'){
@@ -12061,8 +12388,17 @@ function readyEntrance(){
 function beginPlay(late=false){
   if(mode!=='intro')return
   for(const p of sim.players)p.respawn=0
-  mode='play';last=performance.now();speedLog.reset()
-  buildHUD()
+  mode='play'
+  if(hud?.preparing===sim&&hud.root.isConnected){
+    arrival.parentElement?.remove()
+    hud.preparing=null
+    hud.root.classList.remove('arriving','previewKeys')
+    hud.root.removeAttribute('inert')
+    connectControls()
+    if(!hud.staticItems||!hud.fit?.blockers)sizeHud()
+    lastHUD=-100
+  }else buildHUD()
+  last=performance.now();speedLog.reset()
   if(portrait.matches){turnDevice();if(mode==='pause')return}
   if(!sim.opt.practice&&!late){
     const label=document.createElement('div');label.className='goBurst'
@@ -12074,6 +12410,7 @@ function beginPlay(late=false){
 function entrance(dt){
   opening+=dt
   if(opening>=4.02){beginPlay();return}
+  if(opening>=3.30&&hud?.preparing===sim&&opening-dt<3.30)hud.root.classList.add('previewKeys')
   const countdown=3-Math.floor((opening-1.86)/.72)
   if(countdown<=3&&countdown>0&&arrival.textContent!==String(countdown)){
     arrival.className=''
@@ -12132,11 +12469,11 @@ function present(r,message){
     <div class="resultRight"><div class="sheet scroll"><h3>${STAGE_DATA[sim.opt.stage].name}　／　${sim.opt.area?'エリアキープ':'ペイントバトル'}　${score}</h3>
     ${rankings()}${awards()}
     <div class="gain"><div class="line"><span>レベル ${r.before===lv?lv:r.before+' → '+lv}</span><strong>＋${r.total} 経験値</strong></div>
-    <div class="track"><b style="--gain:${progress}%;width:${progress}%"></b></div><small>${next?'次まで '+(next-profile.xp):'最高レベル'}</small></div>
+    <div class="track"><b style="--gain:${progress}%;width:${progress}%"></b></div><small>${next?'次まで '+(next-profile.xp):'最高レベル　累計 '+profile.xp+' XP'}　<span class="cashAward">★ ＋${r.coins||0}枚</span></small></div>
     ${r.unlocked.length?'<div class="unlock">解放　'+r.unlocked.join('・')+'</div>':''}
     <div class="meta"><span>塗り ${r.area} ＋ 撃破 ${r.kills} ＋ コンボ ${r.combo} ＋ 勝敗 ${r.result}</span><br><span>対戦倍率 ×${+r.multiplier.toFixed(2)}　ボーナス ＋${r.bonus}</span>
       ${p.shards?'<br><span>宝箱 '+p.shards+'個　＋'+p.lootXP+' XP ・ 星のかけら ×'+p.shards+'</span>':''}
-      ${r.achieved.length?'<br><span>達成　'+r.achieved.join('・')+'</span>':''}</div></div>
+      ${r.achieved.length?'<br><span>達成　'+r.achieved.join('・')+'</span>':''}</div>${detailsTable()}</div>
     <div class="menuBottom">${foot}</div></div>${wins||lv>r.before?confetti():''}</section>`
   const spec={...p.spec,hero:p.spec.hero??favorite}
   curtain=new Sim({...options(),stage:sim.opt.stage,players:[spec]})
@@ -12178,6 +12515,22 @@ function pause(){
   if(mode!=='play')return
   controls.dispose();mode='pause'
   ui.innerHTML='<div class="center shade"><div class="panel"><h2>一時停止</h2><small class="meta">'+speedLog.summary()+'</small>'+action('つづける','resume','primary')+(sim.opt.practice?action('武器を変更','training'):'')+action('ホームへ','home')+'</div></div>'
+}
+function detailsTable(){
+  const rows=[...sim.players].sort((a,b)=>sim.points(b.team)-sim.points(a.team))
+  const scores=rows.map(q=>'<tr class="'+(q.id===me?'self':'')+'"><td>'+safe(q.spec.name)+'</td><td>'+Math.round(q.painted).toLocaleString()+'</td><td>'+q.kills+'</td><td>'+q.deaths+'</td><td>'+q.captures+'</td></tr>').join('')
+  return '<div class="scoreMore">'+action('＋　全員の個人成績を見る','scoreDetails')+
+    '<div id="detailsTable" hidden><table><thead><tr><th>名前</th><th>塗りm²</th><th>撃破</th><th>ダウン</th><th>拠点</th></tr></thead><tbody>'+scores+
+    '</tbody></table><small>塗りは塗り返しを含む個人の延べ面積です。'+(sim.opt.area?'順位は確保した秒数で決まります。':
+    '順位は終了時の床の割合で決まります。')+(solidTeams(sim.opt)?'上の順位表では味方と同じ得点を表示します。':'')+'</small></div></div>'
+}
+function scoreDetails(){
+  const table=$('#detailsTable'),button=$('[data-action=scoreDetails]')
+  if(!table||!button)return
+  table.hidden=!table.hidden
+  button.textContent=(table.hidden?'＋':'－')+(table.hidden?'　全員の個人成績を見る':'　個人成績を閉じる')
+  button.setAttribute('aria-expanded',String(!table.hidden))
+  button.closest('.scoreMore').scrollIntoView({block:'nearest'})
 }
 function rankings(){
   const digits=scoreDecimals(sim)
@@ -12252,7 +12605,7 @@ function readBattlePanel(){
 }
 function mySpec(team=1){
   const g=profile.gear
-  return {...human(team),hero:favorite,weapon:g.weapon,sub:g.sub,style:[...g.style],parts:[...g.parts],name:profile.name,charm:profile.shards>=3,rainbow:currentLevel()>=RAINBOW_LEVEL&&g.rainbow===true,skin:g.skin[g.weapon],stamps:[...g.stamps]}
+  return {...human(team),hero:favorite,weapon:activeGun(g),sub:g.sub,style:[...g.style],parts:[...g.parts],name:profile.name,charm:profile.shards>=3,rainbow:currentLevel()>=RAINBOW_LEVEL&&g.rainbow===true,skin:weaponSkin(profile,activeGun(g)),stamps:[...g.stamps]}
 }
 function localOptions(){
   const plan=readBattlePanel(),stage=selectedStage()
@@ -12260,12 +12613,12 @@ function localOptions(){
   return {...options(),...plan,stage,seed:Date.now()|0,players:makeCrew({...plan,stage},[mySpec()])}
 }
 function practice(weapon,sub){
-  const opt={...options(),stage:3,practice:true,duration:86400,items:false,events:false,players:[{...mySpec(),weapon,sub,skin:profile.gear.skin[weapon]}]}
+  const opt={...options(),stage:3,practice:true,duration:86400,items:false,events:false,players:[{...mySpec(),weapon,sub,skin:weaponSkin(profile,weapon)}]}
   for(const t of [2,3])opt.players.push({...cpu(t),dummy:true,name:'練習人形'+(t-1)})
   start(opt)
 }
 function weaponOptions(){
-  return '<div class="row">'+select('weapon',WEAPON_DATA.map(w=>w.name),profile.gear.weapon)+select('sub',SUB_DATA.map(s=>s.name),profile.gear.sub)+'</div>'
+  return '<div class="row">'+select('weapon',WEAPON_DATA.map(w=>w.name),activeGun(profile.gear))+select('sub',SUB_DATA.map(s=>s.name),profile.gear.sub)+'</div>'
 }
 const brand='<div class="wordmark"><small>クロマトゥーン</small>CHROMA<br><b>TOON</b></div>'
 const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n)
@@ -12348,7 +12701,8 @@ const PLAY_TIPS=[
   ['★','予告を見逃さないで','星の円は予告のあと20秒間だけ塗りが2倍。試合の半分で門が開き、中央に巨大バルーンが出現。最後の一撃で周りを一気に塗ろう。'],
   ['◎','地図を開いて「ここに集合」','右上の地図をタップ、Mキー、またはパッドのセレクトで拡大。チーム戦や協力戦では、地図をタップして味方を呼べます。'],
   ['4','4色で勝負、2対2、協力戦','CPUの強さは5段階。協力戦では体力3倍の鬼神ボスが登場！　集合合図で味方と挟み撃ちして、勝利称号を手に入れよう。'],
-  ['＋','宝箱と虹色インク','高台や外周の宝箱に近づくと経験値と星のかけらを入手。3個でタンクに飾りが付きます。Lv20で「装備」に虹色インクが登場！']
+  ['＋','宝箱と虹色インク','高台や外周の宝箱に近づくと経験値と星のかけらを入手。3個でタンクに飾りが付きます。Lv20で「装備」に虹色インクが登場！'],
+  ['★','新しい武器とショップ','Lv15でトリオアロー、Lv24でホップディスクが解放。練習場なら今すぐ試せます。経験値50ごとに1枚、宝箱で3枚のコインが手に入ります。']
 ]
 const tipCard=(i,lesson=false)=>{
   const [icon,title,body]=PLAY_TIPS[i]
@@ -12405,6 +12759,7 @@ function lessonStep(){
 const glyphs={
   solo:'M12 3a4 4 0 1 0 .01 0M4 21v-2a8 6 0 0 1 16 0v2Z',
   multi:'M8 4a3.5 3.5 0 1 0 .01 0M2 20v-3a6 4 0 0 1 12 0v3ZM15 4a3.5 3.5 0 1 1 0 7m2 3q5 0 5 6h-4',
+  shop:'M3 9l2-6h14l2 6q0 5-6 2-3 3-6 0-6 3-6-2M5 12v9h14v-9M10 21v-6h4v6',
   gear:'M4 19 16 7l3 3L7 22ZM12 11l-5-6L3 3l2 5 5 5M14 5l2-3h4l2 4-2 3M15 15l6 6',
   stats:'M3 21h18M5 17v-6h3v6M11 17V3h3v14M17 17v-9h3v9',
   settings:'M3 5h18M3 12h18M3 19h18M8 3v4M16 10v4M10 17v4'
@@ -12416,6 +12771,7 @@ function home(){
     const code=invitation;invitation=''
     multiplayerPage(code);return
   }
+  if(mode!=='home')view.spin=-.065
   mode='home';me=0;curtain=null;sound.scene('home')
   controls?.dispose()
   // タイトルとホームだけが同じジオラマ、塗膜、本人のモデルを共有する。
@@ -12433,23 +12789,27 @@ function home(){
   }
   view.draw(sim,0)
   const item=(label,id,c='')=>action(icon(id)+label,id,c)
-  ui.innerHTML=`<div class="homeScreen${profile.gear.weapon===1?' withRoller':''}"><div class="heroZone" aria-label="なぞってキャラクターを回転"></div><div class="heroLeft">${badge()}${brand}${action('★　ミッション　'+profile.missions.length+' / '+missions.length,'missions')}</div>
-    <div class="mainNav">${item('ひとりで','solo','major')}${item('みんなで','multi','major')}${item('装備','gear')}
+  ui.innerHTML=`<div class="homeScreen${activeGun(profile.gear)===1?' withRoller':''}"><div class="heroZone" aria-label="なぞってキャラクターを回転"></div><div class="heroLeft">${badge()}${brand}${action('<span class="missionStar">★</span>ミッション <span>'+profile.missions.length+' / '+missions.length+'</span>','missions')}</div>
+    <div class="mainNav">${item('ひとりで','solo','major')}${item('みんなで','multi','major')}<div class="pair gearPair">${item('装備','gear')}${item('ショップ','shop')}</div>
       <div class="pair">${item('戦績','stats')}${item('設定','settings')}</div></div></div>`
   $('.heroZone').innerHTML=action('‹','previousHero')+'<span>'+CAST[favorite].name+'</span>'+action('›','nextHero')
   const zone=$('.heroZone')
   stopFling(zone)
   let x=0,drag=0,id=-1
   zone.onpointerdown=e=>{
-    if(e.target.closest('button'))return
+    if(id!==-1||e.target.closest('button'))return
     x=e.clientX;drag=0;id=e.pointerId;zone.setPointerCapture(id)
   }
   zone.onpointermove=e=>{
     if(id!==e.pointerId)return
     view.spin+=(e.clientX-x)*.013;drag+=Math.abs(e.clientX-x);x=e.clientX
   }
-  zone.onpointerup=e=>{if(e.pointerId===id&&drag<5)view.lastTap=performance.now()*.001;id=-1}
-  zone.onpointercancel=()=>id=-1
+  zone.onpointerup=e=>{
+    if(e.pointerId!==id)return
+    if(drag<5)view.lastTap=performance.now()*.001
+    id=-1
+  }
+  zone.onlostpointercapture=zone.onpointercancel=e=>{if(e.pointerId===id)id=-1}
 }
 function changeCharacter(index){
   favorite=(index+CAST.length)%CAST.length
@@ -12504,7 +12864,7 @@ function extras(o){
 }
 function freePage(){
   const g=profile.gear
-  const info=`<div class="equipped"><b>装備中</b> ${WEAPON_DATA[g.weapon].name} ／ ${SUB_DATA[g.sub].name}</div>`
+  const info=`<div class="equipped"><b>装備中</b> ${WEAPON_DATA[activeGun(g)].name} ／ ${SUB_DATA[g.sub].name}</div>`
   screen('フリーバトル',`<div class="battleForm">${stagePicker()}<div class="matchOptions">${battleOptions(setupPlan())+info}</div></div>`,action('装備','gear')+action('バトル開始','start','primary'),'solo')
   setBattlePanel()
 }
@@ -12552,21 +12912,130 @@ function paintColor(i){
   save();gearPage(5)
   notice(i?'虹色インクを装備しました':'通常色を装備しました')
 }
+const GUN_ICONS=[
+  'M4 8h17v6H4z M9 14l-1 7H5l1-7 M15 6v2m3-2v2M2 9v4',
+  'M3 4h18v7H3z M20 11v4h-8v6 M9 6v3m7-3v3',
+  'M6 4h12l4 8-4 8H6l-4-8z M7 10h2m3-3h1m2 3h2M7 14h2m3 3h1m2-3h2',
+  'M2 10h12v5H2z M14 11h8M5 15l-2 5 M9 9V6h6v2M21 9v4',
+  'M5 7h8v10H5z M13 8l7-3v14l-7-3M7 17l-1 4M3 9v6',
+  'M2 6h12v5H2z M4 11l-1 6M10 13h12v4H10z M12 17l-1 5',
+  'M2 4q20 8 0 16M2 4l4 8-4 8M4 12h18l-4-4m4 4-4 4',
+  'M2 11a10 5 0 1 0 20 0 10 5 0 1 0-20 0M2 11v3a10 5 0 0 0 20 0v-3M10 11h4'
+]
+function gunIcon(i){
+  return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="'+GUN_ICONS[i]+'"/></svg>'
+}
+function colorChoice(d,i){
+  const rank=mastery(weaponRecord(d,i).mastery),sel=weaponSkin(d,i)
+  const set=['通常色','コーラル','ゴールド'].slice(0,rank).map((name,j)=>[j,name])
+  for(const j of d.shop??[])set.push([j+3,'★ '+COATS[j][0]])
+  return '<select id="skin" aria-label="武器と塗装の色">'+set.map(([id,name])=>'<option value="'+id+'"'+(sel===id?' selected':'')+'>'+name+'</option>').join('')+'</select>'
+}
+function gunShelf(data,lv){
+  const g=data.gear,w=WEAPON_DATA[gearFocus],record=weaponRecord(data,gearFocus),rank=mastery(record.mastery)
+  const buttons=WEAPON_DATA.map((v,i)=>{
+    const label=v.level>lv?'Lv'+v.level+' 解放':activeGun(g)===i?'装備中':'熟練度 '+mastery(weaponRecord(data,i).mastery)
+    return action(gunIcon(i)+'<span>'+v.name+'<small>'+label+'</small></span>','focus:'+i,'option gunTile'+(i===gearFocus?' active':'')+(v.level>lv?' later':''))
+  }).join('')
+  const label=w.level>lv?'Lv'+w.level+' で解放':activeGun(g)===gearFocus?'装備中':'装備する'
+  return '<div class="split armory"><div class="toolRack">'+buttons+'</div><div class="rows"><div class="boxInfo dark">'+
+    '<h3>'+w.name+'</h3><p>'+w.desc+'</p><small>射程 '+w.range+'m ／ '+w.damage+'ダメージ'+(gearFocus===2?'×7':gearFocus===6?'×3':'')+
+    '<br>塗り半径 '+w.radius+'m ／ インク '+w.cost+' ／ 発射間隔 '+w.interval+'秒</small>'+
+    '<p class="accent">'+w.special+'</p><small>'+w.sp+'</small></div>'+
+    '<div class="line skinChoice"><span>熟練度 '+rank+'</span>'+colorChoice(data,gearFocus)+'</div>'+
+    '<small class="meta">'+(rank<3?'次の色まで '+(LEVEL_DATA.mastery[rank]-record.mastery)+' 武器経験値':'全カラー解放済み')+'</small>'+
+    '<div class="line gunActions">'+action('試し撃ち','demoGun:'+gearFocus)+'<button class="primary" data-action="equip" '+(lv<w.level?'disabled':'')+'>'+label+'</button></div></div></div>'
+}
+// ステージやキャラクターの色は買い物中も実際の描画と共通。試着だけではデータを書かない。
+let counter
+function showCoat(){
+  if(mode!=='shop'||!counter)return
+  const roller=counter.gun===1,tall=innerWidth/innerHeight<1.58
+  view.preview={turn:counter.turn,center:.195,dist:roller?(tall?4.52:4.05):tall?3.6:3.42,eye:1.19,height:1.09,state:'home'}
+  try{view.draw(sim,0)}finally{view.preview=null}
+}
+function coatModel(){
+  const spec={...mySpec(),weapon:counter.gun,skin:counter.pick+3}
+  if(!sim?.showroom||view.activeSim!==sim||!view.actors[0]){
+    sim=new Sim({...options(),stage:favoriteStage,players:[spec]})
+    sim.showroom=true
+    view.reset(sim)
+  }
+  const p=sim.players[0]
+  if(JSON.stringify(p.spec)!==JSON.stringify(spec)){
+    p.spec=spec
+    const actor=view.actors[0],old=actor.a
+    actor.a=makeRig(p,true,true)
+    view.game.add(actor.a);disposeGroup(old)
+    view.updateShadows()
+  }
+  showCoat()
+}
+function openCounter(fromGear){
+  const gun=fromGear?gearFocus:activeGun(profile.gear)
+  counter={fromGear,gun,pick:profile.gear.coat??0,turn:Math.PI-.62,offer:-1}
+  mode='shop';me=0;sound.scene('gear');catalog()
+}
+function catalog(){
+  const d=profile,s=counter,i=s.pick,total=coins(d),[label,cost]=COATS[i]
+  const owned=ownsCoat(d,i),on=d.gear.coat===i,ready=total>=cost,confirm=s.offer===i
+  const card=([name,price,body,edge,shadow],j)=>{
+    const text=d.gear.coat===j?'装備中':ownsCoat(d,j)?'購入済み':price+' 枚'
+    return '<button class="coatItem" aria-pressed="'+(j===i)+'" data-action="coatPick:'+j+'">'+
+      '<span class="paintChip" style="--coat:'+body+';--trim:'+edge+';--under:'+shadow+'"></span><span>'+name+'<small>'+text+'</small></span></button>'
+  }
+  const order=confirm?'<div class="askCoat"><b>'+label+'を'+cost+'枚で購入しますか？</b><small>残りは '+(total-cost)+'枚。全武器で何度でも使えます。</small></div>':
+    '<div><b>'+label+'</b><small>'+(owned?'装備画面でも切り替えられます':ready?'武器・服のラインとタンクの金具が変わります':'あと '+(cost-total)+'枚で購入できます')+'</small></div>'
+  const apply=confirm?action('やめる','coatCancel')+action('購入する','coatBuy','primary'):
+    on?action('装備を外す','coatClear'):owned?action('装備する','coatUse','primary'):
+    ready?action(cost+'枚で購入','coatCheck','primary'):'<button disabled>コイン不足</button>'
+  ui.innerHTML='<section class="shopPage"><div class="menuTop">'+action('‹ 戻る','coatBack')+
+    '<h2>ショップ</h2><strong class="bank"><i>★</i> 所持コイン　'+total+'枚</strong></div>'+
+    '<div class="shopBody"><div class="coatStage" aria-label="なぞって試着中の姿を回転">'+
+    '<div class="shopSample"><small>なぞって回転　／　試着中</small>'+select('sampleGun',WEAPON_DATA.map(w=>w.name),s.gun)+'</div></div>'+
+    '<div class="shopSide"><div class="sheet scroll storeGrid"><div class="catalogTitle">カラーセット <small>全武器共通 ・ 性能は同じ</small></div>'+
+    '<div class="paintTiles">'+COATS.map(card).join('')+'</div>'+
+    '<p class="earnInfo">累計経験値50ごとに1枚、宝箱1個につき3枚。上限のLv30でもたまり、レベルや経験値は減りません。</p></div>'+
+    '<div class="cashier">'+order+'<div>'+apply+'</div></div></div></div></section>'
+  $('#sampleGun').onchange=()=>{s.gun=getVal('sampleGun');s.offer=-1;catalog()}
+  const zone=$('.coatStage')
+  let drag=-1,x=0
+  zone.onpointerdown=e=>{
+    if(e.target.closest('.shopSample')||drag!==-1)return
+    x=e.clientX;drag=e.pointerId;zone.setPointerCapture(drag)
+  }
+  zone.onpointermove=e=>{if(e.pointerId===drag){s.turn+=(e.clientX-x)*.015;x=e.clientX}}
+  zone.onlostpointercapture=zone.onpointerup=zone.onpointercancel=e=>{if(drag===e.pointerId)drag=-1}
+  coatModel()
+  if(confirm&&padActive)padFocus($('[data-action=coatCancel]'))
+}
+function coatBack(){
+  if(counter.offer>=0){counter.offer=-1;catalog();return}
+  const gear=counter.fromGear
+  counter=null
+  if(gear)gearPage(0)
+  else home()
+}
+function confirmCoat(kind){
+  if(mode!=='shop'||!counter)return
+  const i=counter.pick
+  if(kind==='buy'&&counter.offer!==i)return
+  const old=profile,copy={...old,gear:{...old.gear}}
+  if(old.shop)copy.shop=old.shop.slice()
+  if(kind==='buy'){
+    if(!buyCoat(copy,i))return
+  }else if(kind==='clear')delete copy.gear.coat
+  else if(ownsCoat(copy,i))copy.gear.coat=i
+  else return
+  profile=copy
+  if(!save()){profile=old;counter.offer=-1;catalog();return}
+  counter.offer=-1;catalog()
+  notice(kind==='clear'?'セットを外しました':COATS[i][0]+(kind==='buy'?'を購入して装備しました':'を装備しました'))
+}
 function gearPage(tab=0){
   const g=profile.gear,lv=currentLevel()
   let content=''
-  if(tab===0){
-    const w=WEAPON_DATA[gearFocus],rank=mastery(profile.stats.mastery[gearFocus])
-    const buttons=WEAPON_DATA.map((v,i)=>action(v.name+'<small>'+(v.level>lv?'レベル'+v.level:g.weapon===i?'装備中':'')+'</small>','focus:'+i,'option '+(i===gearFocus?'active':''))).join('')
-    const label=w.level>lv?'レベル'+w.level+' で解放':g.weapon===gearFocus?'装備中':'装備する'
-    content=`<div class="split"><div class="rows">${buttons}</div><div class="rows"><div class="boxInfo dark">
-      <h3>${w.name}</h3><p>${w.desc}</p>
-      <small>射程 ${w.range}m ／ ${w.damage}ダメージ${gearFocus===2?'×7':''}<br>塗り半径 ${w.radius}m ／ インク ${w.cost}</small>
-      <p class="accent">${w.special}</p><small>${w.sp}</small></div>
-      <div class="line"><span>熟練度 ${rank}</span>${select('skin',['通常色','コーラル','ゴールド'].slice(0,rank),g.skin[gearFocus])}</div>
-      <small class="meta">${rank<3?'次の色まで '+(LEVEL_DATA.mastery[rank]-profile.stats.mastery[gearFocus])+' 武器経験値':'全カラー解放済み'}</small>
-      <button class="primary" data-action="equip" ${lv<w.level?'disabled':''}>${label}</button></div></div>`
-  }
+  if(tab===0)content=gunShelf(profile,lv)
   if(tab===1){
     content='<div class="rows">'+SUB_DATA.map((v,i)=>action(v.name+' <small>'+v.text+' ／ 消費'+v.cost+'</small>','sub:'+i,'option '+(g.sub===i?'active':''))).join('')+'</div>'
   }
@@ -12581,8 +13050,8 @@ function gearPage(tab=0){
     }).join('')+'</div>'
   }
   if(tab===5)content=inkChoices(g,lv)
-  screen('装備',tabs(['武器','サブ','能力パーツ','着せ替え','スタンプ','インクの色'],'gear',tab)+content,action('練習場','training')+action('フリーバトル','free'))
-  if($('#skin'))$('#skin').onchange=()=>{g.skin[gearFocus]=getVal('skin');save()}
+  screen('装備',tabs(['武器','サブ','能力パーツ','着せ替え','スタンプ','インクの色'],'gear',tab)+content,action('ショップ','shopGear')+action('練習場','training')+action('フリーバトル','free'))
+  if($('#skin'))$('#skin').onchange=()=>{if(chooseSkin(profile,gearFocus,getVal('skin'))&&save())notice('カラーを変更しました')}
   if(tab===3||tab===4)for(let i=0;i<4;i++){
     const selectEl=$('#look'+i)
     const list=tab===4?LEVEL_DATA.stamps:LEVEL_DATA.looks[i]
@@ -12606,12 +13075,12 @@ function gearPage(tab=0){
 function statsPage(){
   const s=profile.stats
   screen('戦績',`<div class="split"><div class="boxInfo dark">
-    <h3>${safe(profile.name)}　レベル ${currentLevel()}</h3>
+    <h3>${safe(profile.name)}　レベル ${currentLevel()}${currentLevel()===LEVEL_DATA.max?'（上限）':''}</h3>
     <p class="accent">${s.games} 戦　${s.wins} 勝　勝率 ${s.games?Math.round(s.wins/s.games*100):0}%</p>
     ${profile.bossWins?'<span class="accent">鬼神ボスに '+profile.bossWins+' 回勝利</span>':''}
     <p>合計 ${s.painted.toLocaleString()} m² ／ ${s.kills} 撃破<br>最高 ${s.best} コンボ ／ 経験値 ${profile.xp}</p>
-    <span class="stars">★</span> ${starCount()} / 90　日替わり ${s.dailies} 日<br>星のかけら ${profile.shards||0} 個　${profile.shards>=3?'星飾り装着中':'3個で星飾り'}</div>
-    <div class="boxInfo"><h3>武器別の記録</h3>${WEAPON_DATA.map((w,i)=>'<div class="line"><span>'+w.name+'</span><small>'+s.uses[i]+'回　熟練度'+mastery(s.mastery[i])+'</small></div>').join('')}</div></div>`,
+    <p>所持コイン ${coins(profile)}枚　次の1枚まで ${50-profile.xp%50} XP</p><span class="stars">★</span> ${starCount()} / 90　日替わり ${s.dailies} 日<br>星のかけら ${profile.shards||0} 個　${profile.shards>=3?'星飾り装着中':'3個で星飾り'}</div>
+    <div class="boxInfo"><h3>武器別の記録</h3>${WEAPON_DATA.map((w,i)=>'<div class="line"><span>'+w.name+'</span><small>'+weaponRecord(profile,i).uses+'回　熟練度'+mastery(weaponRecord(profile,i).mastery)+'</small></div>').join('')}</div></div>`,
     action('チャレンジ','challenges')+action('ミッション','missions'))
 }
 function missionsPage(){
@@ -13191,6 +13660,13 @@ class Room{
     }
     this.retryAt=timeNow()+Math.min(1700,320+this.retries*320)
   }
+  heartbeatLimit(link,now){
+    // 集計とモデルの切り替えで応答が遅れても、接続中の相手の席をすぐに捨てない。
+    // 明示的な切断、試合中の交代、再接続の期限は従来どおり。
+    const atResult=this.state==='ended'||(this.state==='waiting'&&now<this.backUntil)
+    if(atResult&&link.dc.peerConnection?.connectionState==='connected')return NET_PROTOCOL.preload
+    return NET_PROTOCOL.timeout
+  }
   check(){
     if(!this.live)return
     const now=timeNow()
@@ -13201,7 +13677,7 @@ class Room{
     }
     if(this.host){
       for(const l of this.links.values()){
-        const ttl=this.state==='loading'||!l.ready&&this.match&&this.state!=='ended'?NET_PROTOCOL.preload:NET_PROTOCOL.timeout
+        const ttl=this.state==='loading'||!l.ready&&this.match&&this.state!=='ended'?NET_PROTOCOL.preload:this.heartbeatLimit(l,now)
         if(now-l.at>ttl){this.drop(l);try{l.dc.close()}catch{}}
         else sendWire(l.dc,{k:'tick'})
       }
@@ -13213,7 +13689,7 @@ class Room{
       if(this.rejoinUntil&&now>=this.rejoinUntil){this.fail('gone');return}
       if(this.link){
         if(this.link.hello)sendWire(this.link.dc,{k:'tick'})
-        const ttl=this.state==='loading'?NET_PROTOCOL.preload:!this.link.hello?NET_PROTOCOL.hello:NET_PROTOCOL.timeout
+        const ttl=this.state==='loading'?NET_PROTOCOL.preload:!this.link.hello?NET_PROTOCOL.hello:this.heartbeatLimit(this.link,now)
         if(now-this.link.at>ttl){this.lostLink();return}
       }else if(this.rejoinUntil&&now>=this.retryAt&&this.retries<NET_PROTOCOL.attempts){
         this.retries++;this.retryAt=now+1600
@@ -13313,6 +13789,7 @@ class Room{
   again(){
     if(!this.live){home();return}
     if(this.state!=='ended')return
+    this.backUntil=timeNow()+NET_PROTOCOL.preload
     this.state='waiting';this.shut=false;this.match='';this.out=null;this.feed=null;curtain=null
     if(this.host){
       this.members[0]=myBadge()
@@ -13491,14 +13968,24 @@ const commands={
   previousHero:()=>changeCharacter(favorite-1),nextHero:()=>changeCharacter(favorite+1),
   learn,nextTip,skip:home,
   enter:()=>profile.named?onboard():nameForm(true),home,solo:soloPage,stats:statsPage,missions:missionsPage,
-  map:openMap,spawn:homeChoice,
+  scoreDetails,map:openMap,spawn:homeChoice,
   signal:i=>{if(mode==='play')controls.stamp=i},course:cycleCourse,free:freePage,training:trainingPage,challenges:challengesPage,daily:()=>previewChallenge(0,true),
   challenge:i=>previewChallenge(i),go:i=>runChallenge(i),goDaily:()=>runChallenge(0,true),
   start:()=>start(localOptions()),pause,resume:pause,replay:()=>start(sim.opt),
   try:()=>practice(getVal('weapon'),getVal('sub')),
-  guide,paintColor,gear:i=>{gearFocus=profile.gear.weapon;gearPage(i)},
-  focus:i=>{gearFocus=i;gearPage()},
-  equip:()=>{if(currentLevel()>=WEAPON_DATA[gearFocus].level){profile.gear.weapon=gearFocus;save();gearPage()}},
+  shop:()=>openCounter(false),shopGear:()=>openCounter(true),
+  coatPick:i=>{counter.pick=i;counter.offer=-1;catalog()},
+  coatBack,coatCancel:()=>{counter.offer=-1;catalog()},
+  coatCheck:()=>{counter.offer=counter.pick;catalog()},
+  coatBuy:()=>confirmCoat('buy'),coatUse:()=>confirmCoat('use'),coatClear:()=>confirmCoat('clear'),
+  guide,paintColor,gear:i=>{gearFocus=activeGun(profile.gear);gearPage(i)},
+  focus:i=>{
+    const y=$('.sheet')?.scrollTop||0
+    gearFocus=i;gearPage()
+    $('.sheet').scrollTop=y
+  },
+  demoGun:i=>practice(i,profile.gear.sub),
+  equip:()=>{if(useGun(profile,gearFocus)){save();gearPage()}},
   sub:i=>{profile.gear.sub=i;save();gearPage(1)},
   part:i=>{
     const a=profile.gear.parts
@@ -13530,7 +14017,7 @@ ui.addEventListener('click',e=>{
   if(!raw)return
   sound.effect('click')
   const [key,param]=raw.split(':')
-  if(['enter','home','solo','multi','gear','start','go','goDaily','replay','try'].includes(key)&&mode!=='play')wipe(e.clientX,e.clientY)
+  if(['enter','home','solo','multi','gear','shop','shopGear','start','go','goDaily','replay','try'].includes(key)&&mode!=='play')wipe(e.clientX,e.clientY)
   commands[key]?.(param===undefined?undefined:Number(param))
   if(ui.dataset.typing)requestFit()
 })
@@ -13540,6 +14027,7 @@ window.addEventListener('resize',()=>{
   fitPad()
   if(studio)return
   if(mode==='result'&&curtain)showHero()
+  else if(mode==='shop')showCoat()
   else if(sim&&mode!=='play'&&mode!=='closing'&&!curtain)view.draw(sim,me)
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'&&!sim.opt.network)pause()})
@@ -13726,6 +14214,7 @@ function frame(now){
     return
   }
   if(mode==='result'&&curtain){finalTime+=dt;showHero();return}
+  if(mode==='shop'){showCoat();return}
   if(mode==='title'||mode==='home'||view.preview){
     view.draw(sim,me);return
   }
