@@ -734,6 +734,8 @@ button.press{animation:punch .28s cubic-bezier(.3,.65,.2,1)}
 .battleForm .optGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.54em .79em}
 .battleForm .cpuGrid,.battleForm .sideGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.55em}
 .cpuGrid label[hidden]{display:none!important}
+.cpuGrid .usingAuto span{color:#065e63;white-space:nowrap}
+.cpuGrid .usingAuto select{background-color:#cdf9f7;border-color:#117c86;color:#123852}
 .cpuGrid .lineup{font-size:.81em;grid-column:1/-1;color:#394375;font-weight:900}
 .cpuGrid label:not([hidden])~.lineup{display:none}
 .battleForm .optGrid label{font-weight:900;min-width:0;white-space:nowrap}
@@ -1014,17 +1016,24 @@ button.press{animation:punch .28s cubic-bezier(.3,.65,.2,1)}
 .xpLine{display:grid;grid-template-columns:1fr 4.9em 6.3em;gap:.6em;align-items:center;text-align:right;font-variant-numeric:tabular-nums}
 .xpLine span{text-align:left;overflow-wrap:anywhere}
 .xpLine em{font-style:normal}
-.resultPage[data-waiting] :is(.ribbon,.ribbons i,.xpTicker .xpLine,.gain .track b){animation-play-state:paused!important}
+:is(.resultPage[data-waiting],.resultPage[data-covered]) :is(.ribbon,.ribbons i,.xpTicker .xpLine,.gain .track b){animation-play-state:paused!important}
 .xpTicker .xpLine{grid-area:1/1;animation:rollXP .466s calc(.28s + .43s * var(--i)) both}
 .xpTicker .xpLine:last-child{animation-name:lastXP}
 .xpTicker em{color:var(--lime)}
+/* 内訳を開いている間は合計を固定し、展開した各行と別の項目が流れないようにする。 */
+.earnings button[aria-expanded=true] .xpTicker .xpLine:not(:last-child){visibility:hidden}
+.earnings button[aria-expanded=true] .xpTicker .xpLine:last-child{opacity:1!important;scale:1!important}
 #xpRows{padding:.35em .86em .5em;color:#242e51}
 #xpRows p{font-size:.92em;margin:.37em 0;color:#276084}
 #xpRows .xpLine{border-top:1px solid #162f531e;padding:.26em 0;animation:slideCard .28s calc(.044s * var(--i)) both}
 #xpRows .xpLine:last-child{color:#087365;font-size:1.07em}
+@media(max-height:440px){
+  #xpRows{padding:.28em .86em .35em}
+  #xpRows .xpLine{padding:.18em 0}
+}
 .blockedXP{padding:.42em .86em;background:#ffdfe0;color:#862041;border-radius:.65em}
-@keyframes rollXP{0%{opacity:0;translate:0 70%}22%,82%{opacity:1;translate:0}100%{opacity:0;translate:0 -70%}}
-@keyframes lastXP{from{opacity:0;translate:0 90%}23%,to{opacity:1;translate:0}}
+@keyframes rollXP{0%,4%{opacity:0;scale:.95}20%,80%{opacity:1;scale:1}96%,100%{opacity:0;scale:.99}}
+@keyframes lastXP{0%,4%{opacity:0;scale:.95}24%,to{opacity:1;scale:1}}
 @media(prefers-reduced-motion:reduce){.xpTicker .xpLine,.xpTicker .xpLine:last-child,#xpRows .xpLine{animation:none}.xpTicker .xpLine:not(:last-child){display:none}}
 @media(max-height:530px){.resultRight:has(.resultLine:nth-child(4)) .sheet h3{margin-bottom:.1em}.earnings>button{padding:.32em .72em}}
 .reliefView{position:absolute;inset:0;z-index:3;pointer-events:none}
@@ -1307,6 +1316,125 @@ button.press{animation:punch .28s cubic-bezier(.3,.65,.2,1)}
 .myTally b{font-size:1.22em;color:var(--aqua)}.myTally strong{color:var(--lime);animation:breakRecord .72s both}
 @keyframes breakRecord{0%{opacity:0;transform:translateY(.4em)}58%{transform:scale(1.055)}100%{opacity:1;transform:none}}
 .ribbon.breakRecord{background:linear-gradient(110deg,#a9ff64,#ffe87d,#fff3a2);color:#10183f}
+/* 戦績は左右に別のスクロール先を持つ。成績欄のボタンは背景と文字の色を一組で指定。 */
+.sheet.statsSheet{flex:1 1 auto;min-height:0;max-height:39em;overflow:hidden;display:flex;padding:.77rem}
+.statsGrid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);grid-template-rows:minmax(0,1fr);gap:.83rem;width:100%;min-height:0;font-variant-numeric:tabular-nums}
+.statsGrid .boxInfo{min-height:0;min-width:0;padding:1em;line-height:1.4}
+.statsGrid .scroll{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#7b91bd transparent;-webkit-overflow-scrolling:touch}
+.statsGrid .scroll:focus-visible{outline:3px solid #fc7943;outline-offset:-3px}
+.statProfile{display:flex;flex-direction:column}
+.statProfile>*{flex-shrink:0}
+.statIdentity{display:flex;align-items:center;justify-content:space-between;gap:.25em;flex-wrap:wrap}
+.sheet .statIdentity h3{font-size:1.15em;margin:0;overflow-wrap:anywhere}
+.statIdentity b{color:var(--aqua);font-size:.96em}
+.statProfile .rpPanel{margin:.62em 0 .55em;padding:.54em .67em;line-height:1.36}
+.statProfile .rpPanel .crest{flex:none;font-size:2.2em}
+.statProfile .rpPanel small{font-size:.88em}
+.statProfile button.primary{width:100%;color:var(--night);background:var(--lime);font-size:1em;border:0;box-shadow:0 .16em 0 #98bb30;padding:.59em .75em;min-width:0;border-radius:.79em;line-height:1.35}
+.statProfile button.primary svg{width:1.3em;height:1.3em}
+.statProfile button.primary span{font-size:1.45em;line-height:.6;position:relative;top:-.06em}
+.statProfile button.primary:active{box-shadow:none}
+.statSummary{display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:.2em;padding:.65em 0 .48em;border-bottom:1px solid #40486b}
+.statSummary span{display:inline-flex;gap:.31em;align-items:baseline}
+.statSummary strong{color:var(--lime);font-size:1.32em;line-height:1.1}
+.statLines{display:grid;flex:1 0 auto;align-content:space-between;gap:.45em;margin:.62em 0 0;font-size:.956em}
+.statLines p{display:flex;flex-wrap:wrap;column-gap:.75em;justify-content:space-between;align-items:baseline}
+.statLines b{font-weight:900}
+.statLines small{font-size:.92em;color:#d9e7ff}
+.statLines .badgeWins{color:#ffe183}
+.statsGrid .statWeapons{padding:.88em .61em .54em;display:flex;flex-direction:column;gap:.24em;background:#eaf0fc}
+.sheet .statWeapons h3{display:flex;align-items:center;justify-content:space-between;margin:0;padding:0 .44em .37em;font-size:1.11em;gap:.4em;flex-wrap:wrap}
+.statWeapons h3 small{font-size:.76em;color:#425377}
+.statWeapons .logList{min-height:0;flex:1;scroll-snap-type:y proximity;padding:0 .19em}
+.logCard{scroll-snap-align:start;padding:.58em .66em;background:#fff;border:1px solid #cbd8ed;border-radius:.78em;overflow-wrap:anywhere}
+.logCard+.logCard{margin-top:.46em}
+.logCard.activeWeaponLog{border-color:#13aabb;background:#e8ffff;color:#104861}
+.logHeading{display:flex;align-items:center;gap:.44em;flex-wrap:wrap}
+.logHeading svg{width:1.6em;height:1.6em;flex-shrink:0}
+.logHeading b{font-size:.98em;margin-right:auto}
+.logHeading small{font-size:.88em;color:#435473}
+.logHeading em{font-size:.83em;font-style:normal;padding:.17em .66em;border-radius:1.3em;color:white;background:#30375f}
+.logCard.activeWeaponLog .logHeading em{background:#116375}
+.logCard .logHeading em{white-space:nowrap}
+.boostGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.24em 1em;font-size:.89em;font-variant-numeric:tabular-nums}
+.boostGrid>span{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 .18em;line-height:1.4}
+.boostGrid strong{color:#00625d;white-space:nowrap;font-weight:900}
+.logCard .boostGrid{margin:.42em 0 .52em;padding:.51em .68em;border-radius:.6em;background:#edf2fc;color:#233458}
+.activeWeaponLog .boostGrid{background:#cef2f4}
+.proficiencyLine{display:flex;gap:.54em;align-items:center;font-size:.86em;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.proficiencyLine>span{color:#4e5e7b}
+.proficiencyLine strong{white-space:nowrap}
+.proficiencyLine i{display:block;height:.52em;min-width:2.8em;flex:1;border-radius:1em;background:#d5deef;overflow:hidden}
+.proficiencyLine i:before{content:"";display:block;height:100%;border-radius:inherit;width:var(--done);background:linear-gradient(90deg,#1b76cb,#17bdb8)}
+.statWeapons .masterTip{font-size:.83em;color:#425776;margin:0 0 .44em .45em;line-height:1.31}
+.fitTray .detailStack .barList{font-size:clamp(9px,min(1.45vw,.92em),19px)}
+.fitTray .barStat{grid-template-columns:4.08em minmax(0,1fr) 5.79em 3.73em;gap:.21em}
+.fitTray .barStat b{font-size:.9em;letter-spacing:-.025em;white-space:nowrap}
+.fitTray .barStat>span{font-size:.95em;white-space:nowrap}
+.fitTray .barStat:nth-child(4)>span{font-size:.8em}
+.fitTray .detailStack .masterFoot{border:0;margin:0;padding:0;font-size:.84em;color:#bcd7fc}
+.barStat>em{color:var(--lime);font-weight:900;font-size:1em;text-align:right;font-variant-numeric:tabular-nums;font-style:normal;letter-spacing:-.02em;white-space:nowrap}
+.barStat>em:empty:before{content:"–";color:#99a2bb}
+.barGuide{flex-wrap:wrap;row-gap:.1em}
+.barGuide strong{color:var(--lime);margin-left:auto}
+.barGuide i{margin-right:-.22em}
+.masterbar{flex-wrap:wrap;gap:.46em}
+.masterbar>span{flex:1;display:flex;justify-content:space-between;flex-wrap:wrap;align-items:baseline;column-gap:.4em}
+.masterbar>span>small{color:#d2e6fd;font-size:.95em}
+.masterbar>span>b{white-space:nowrap;color:var(--lime)}
+.masterbar button{white-space:nowrap}
+.ribbon.forge{width:min(83%,56vmin);padding:.58em .78em .6em;font-size:min(1.65vw,3.3vmin);rotate:-3deg;background:linear-gradient(120deg,#252b65,#122345);color:white;border-color:#72fcf9;box-shadow:0 .24em #0a102a,0 0 .86em #30ffff7a;animation-duration:3.25s}
+.ribbon.forge small{margin:0;font-size:.86em;letter-spacing:.025em;color:var(--aqua)}
+.ribbon.forge b{margin:.09em 0 .27em;color:var(--lime);font-size:1.33em;line-height:1.23}
+.ribbon.forge .boostGrid{padding-top:.42em;border-top:1px solid #7899af;gap:.39em .95em;font-size:.84em}
+.ribbon.forge strong,.battleSkill strong{color:var(--lime)}
+.ribbon.forge .boostGrid span{line-height:1.38;justify-content:space-between}
+.ribbon.forge .boostGrid strong{font-size:1.07em}
+.battleSkill{border-radius:.72em;padding:.59em .87em .67em;line-height:1.43;background:linear-gradient(120deg,#243358,#131933);color:white}
+.battleSkill>header{display:flex;align-items:baseline;justify-content:space-between;gap:.2em .67em;flex-wrap:wrap;color:#7cffff;font-weight:900}
+.battleSkill>.boostGrid{margin:.4em 0;font-size:.96em;border-block:1px solid #50597a;padding:.35em 0}
+.battleSkill>.proficiencyLine{margin-top:.43em;font-size:.89em}
+.battleSkill .proficiencyLine>span{color:#bfdaee}
+.battleSkill .proficiencyLine i{background:#455276}
+.battleSkill .proficiencyLine i:before{background:linear-gradient(90deg,#1cdccb,#63f9ff)}
+@media(max-height:424px){.fitTray .masterFoot{display:none}}
+@media(max-width:750px){
+ .fitTray .barStat{grid-template-columns:4.05em minmax(0,1fr) 5.51em 3.7em;gap:.19em}
+ .fitTray .barStat b{font-size:.88em}
+ .fitTray .masterFoot{display:none}
+ .fitTray .barGuide{gap:.32em;font-size:.77em}
+ .fitTray .barGuide strong{flex-basis:auto}
+ .fitTray .masterbar button{padding:.44em .54em}
+ .logCard .boostGrid{gap:.14em .59em;padding:.36em .45em}
+}
+@media(max-height:540px){
+ .sheet.statsSheet{padding:.57rem}
+ .statsGrid{gap:.61rem}
+ .statsGrid .statProfile{padding:.73em .9em}
+ .statProfile .rpPanel{margin:.38em 0 .41em;padding:.35em .66em}
+ .statProfile .rpPanel .crest{font-size:1.92em}
+ .statProfile button.primary{padding:.52em}
+ .statSummary{padding:.56em 0 .35em}
+ .statLines{gap:.3em;margin-top:.45em;font-size:1em}
+ .statsGrid .statWeapons{padding:.66em .48em .36em}
+}
+@media(max-height:385px){
+ .statsGrid .statProfile{padding-block:.45em}
+ .statIdentity{line-height:1.2}
+ .statProfile .rpPanel{line-height:1.22;margin:.32em 0 .38em}
+ .statSummary{padding:.46em 0 .23em}
+ .statLines{gap:.22em;line-height:1.26;margin-top:.36em}
+}
+@media(max-width:760px){
+ .statsGrid{grid-template-columns:minmax(0,1fr) minmax(0,1.06fr)}
+ .statsGrid .statProfile{padding:.66em .71em}
+ .statsGrid .logCard{padding:.5em}
+ .statsGrid .logHeading{gap:.31em}
+ .statsGrid .logHeading b{font-size:.94em}
+ .statsGrid .logHeading em{padding:.16em .42em}
+ .statsSheet+.menuBottom{gap:.62em}
+ .statsSheet+.menuBottom button{white-space:nowrap;padding:.57em .8em}
+}
 .bestBook{overflow:hidden;border-radius:.82em;border:1.5px solid #b6c3dc}
 .bestBook table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums;font-size:clamp(11px,min(1em,2.15vw),22px)}
 .bestBook td,.bestBook th{padding:.59em .77em;white-space:nowrap}.bestBook tr>:first-child{text-align:left}
@@ -1614,15 +1742,34 @@ const MASTER_FINISH=[
  ['宵の桜',9,'#563271','#ff9ade','#32264c'],
  ['星冠マスター',10,'#1c2145','#ffe582','#af600e']
 ]
+// 武器固有の伸び方。熟練度1と10の端点は同じで、得意な性能ほど先に伸びる。
+// 表示と判定が一致するよう、0.1ポイント単位の表を起動時に一度だけ作る。
+const CPU_MASTERY=[1,3,5,7,10]
+const GROWTH=['tempo','width','width','range','width','tempo','range','range','efficiency','efficiency','width','efficiency','range','width','range','tempo','efficiency']
+const BONUS_TABLE=WEAPON_DATA.map((gun,w)=>Array.from({length:10},(_,i)=>{
+  const x=i/9,rate=(key,max=15)=>Math.round(10*max*(x+(GROWTH[w]===key?.69:-.23)*x*(1-x)))/10
+  return {range:rate('range'),width:rate('width'),efficiency:rate('efficiency'),tempo:rate('tempo',10)}
+}))
+const masteryBonus=(w,level)=>BONUS_TABLE[w][level-1]||BONUS_TABLE[w][0]
 const tuneCache=new Map()
-function tunedGun(w,mods,art){
+function tunedGun(w,mods,art,level=1){
   const g=WEAPON_DATA[w]
-  if(!mods?.length&&(art==null||art===DEFAULT_ART[w]))return g
+  if(level===1&&!mods?.length&&(art==null||art===DEFAULT_ART[w]))return g
   const m0=mods?.[0]??6,m1=mods?.[1]??6
-  const key=(((art??DEFAULT_ART[w])*17+w)*7+m0)*7+m1
+  const key=((((art??DEFAULT_ART[w])*17+w)*7+m0)*7+m1)*10+level-1
   if(tuneCache.has(key))return tuneCache.get(key)
   const a=ART_DATA[art??DEFAULT_ART[w]]
   const t={...g,special:a.name,sp:a.text,mobility:1}
+  if(level>1){
+    const b=masteryBonus(w,level)
+    t.shotWidth=1+b.width/100
+    t.range*=1+b.range/100
+    t.radius*=t.shotWidth
+    t.trail*=t.shotWidth
+    t.cost/=1+b.efficiency/100
+    if(g.chargeTime)t.chargeTime*=1-b.tempo/100
+    else t.interval/=1+b.tempo/100
+  }
   for(const i of mods||[]){
     const m=MODS[i]
     for(const k of ['range','damage','radius','interval','cost','mobility'])t[k]*=m[k]||1
@@ -1647,7 +1794,7 @@ const masterFinish=i=>MASTER_FINISH[i-3-COATS.length]
 const gunFinish=i=>COATS[i-3]||masterFinish(i)
 const uniformKit=s=>({...s,weapon:0,sub:0,art:0,mods:[],proficiency:1,parts:[],skin:0})
 const wornMods=(g,i)=>g.mods?.[i]??[]
-const gunFor=(g,w=activeGun(g))=>tunedGun(w,wornMods(g,w),g.art)
+const gunFor=(g,w=activeGun(g),level=1)=>tunedGun(w,wornMods(g,w),g.art,level)
 const STAGE_DATA = [
  {name:'ネオンストリート',time:'雨上がりの夜',desc:'大通りと商店街の裏路地。動く歩道で急接近！',best:2,sun:[-17,23,-10],key:'#ffbdee',fill:'#9ecbff',fog:'#655795',sky:['#100e3b','#29317a','#fe77bc'],accent:'#2bffe8',trim:'#ed479a',wall:'#333b65'},
  {name:'スカイガーデン',time:'昼下がり',desc:'花の浮き島。気流とジャンプ台を使って空中散歩。',best:3,sun:[-16,24,11],key:'#fff1ca',fill:'#bddfff',fog:'#bbebfa',sky:['#128bfa','#53cafb','#fffdeb'],accent:'#ffe549',trim:'#00baa6',wall:'#fbecd1'},
@@ -1689,12 +1836,23 @@ const LEVEL_DATA = {
   stamps:[['ナイス！',1],['やられた！',1],['集合！',1],['ありがとう！',1],['任せて！',12],['全力だ！',15],['守ろう！',21],['やったね！',28]]
 }
 const CPU_DATA = [
-  {name:'よわい',delay:.64,aim:.49,turn:2.4,pace:.59,candidates:2,xp:.5},
-  {name:'ふつう',delay:.33,aim:.22,turn:4,pace:.82,candidates:9,xp:1},
-  {name:'つよい',delay:.19,aim:.09,turn:6,pace:.96,candidates:15,xp:1.5},
-  {name:'鬼',delay:.11,aim:.034,turn:10,pace:1,candidates:25,xp:2.2},
-  {name:'鬼神',delay:.057,aim:.0095,turn:17,pace:1,candidates:32,xp:3}
+  // delay は戦術の再評価間隔。反応・連射の間・塗りとエリアで周囲を確かめる時間は個別に指定。
+  {name:'よわい',delay:.64,degrees:12,motion:10.5,reaction:.9,view:96,memory:.34,guess:1/3,turn:2.4,
+    pace:.543,candidates:2,xp:.5,burst:4,pause:.34,paintBreak:.31,zoneCheck:.37,rest:.65,zoneRest:.67},
+  {name:'ふつう',delay:.33,degrees:8,motion:7,reaction:.6,view:115,memory:.59,guess:1/5,turn:4,
+    pace:.857,candidates:9,xp:1,burst:4,pause:.258,paintBreak:.53,zoneCheck:.336,rest:.36,zoneRest:.72},
+  {name:'つよい',delay:.19,degrees:5,motion:5.965,reaction:.4,view:131,memory:.86,guess:0,turn:6,
+    pace:.873,candidates:12,xp:1.5,burst:4,pause:.313,paintBreak:1.42,zoneCheck:.178,rest:.359,zoneRest:.56},
+  {name:'鬼',delay:.11,degrees:3,motion:4.865,reaction:.25,view:148,memory:1.08,guess:0,turn:10,
+    pace:.9,candidates:20,xp:2.2,burst:5,pause:.513,paintBreak:1.42,zoneCheck:.43,rest:.093,zoneRest:.11},
+  {name:'鬼神',delay:.057,degrees:1.5,motion:4.3925,reaction:.15,view:162,memory:1.36,guess:0,turn:17,
+    pace:1,candidates:32,xp:3,burst:6,pause:.192,paintBreak:.98,zoneCheck:.2,rest:.06,zoneRest:.06}
 ]
+for(const s of CPU_DATA){
+  s.aim=s.degrees*Math.PI/180
+  s.tracking=s.motion*Math.PI/180
+  s.cone=Math.cos(s.view*Math.PI/360)
+}
 const ROTATE_SPEED=.56
 const ITEM_DATA=[
   {name:'インク無限',field:'infinite',seconds:8,key:'∞',color:'#00d9ef'},
@@ -1705,7 +1863,7 @@ const ITEM_DATA=[
 const WEATHER=['','低重力','アイテム大量出現','インクの雨']
 const STAGE_ACTION=['動く歩道','ジャンプ台と上昇気流','クレーン運搬','回転床と加速レール','水流と秘密の抜け道']
 const NET_PROTOCOL = {
-  prefix:'chromatoon-',version:8,hz:15,fragment:4800,historyBatch:88,historyLimit:300000,
+  prefix:'chromatoon-',version:9,hz:15,fragment:4800,historyBatch:88,historyLimit:300000,
   hello:18000,timeout:7500,preload:24000,attempts:5
 }
 
@@ -2231,7 +2389,7 @@ function makeCrew(o,people){
     const team=seatTeam(o,i),chief=o.coop&&i===o.count-1
     if(people[i]&&!chief)return {...human(team),...people[i],team}
     if(chief)return chiefFor(o,team)
-    const bot=cpu(team,o.levels[i-1]??1,Math.floor(Math.random()*WEAPON_DATA.length))
+    const bot=cpu(team,realLevel(o,i),Math.floor(Math.random()*WEAPON_DATA.length))
     // 武器とサブの組み合わせに席番号や色の影響が出ないようにする。
     bot.sub=Math.floor(Math.random()*SUB_DATA.length)
     if(bot.level>=2&&Math.random()<.23)bot.art=8+Math.floor(Math.random()*4)
@@ -2261,7 +2419,7 @@ class Player{
   firing=0;grounded=true
   drone=0;pushX=0;pushZ=0;pilotOff=false
   kart=0;flight=0;takeX=0;takeZ=0;track=0;home=0;captures=0;lootXP=0;shards=0
-  constructor(id,spec){this.id=id;this.spec=spec;}
+  constructor(id,spec,equalGear=false){this.id=id;this.spec=spec;this.equalGear=equalGear}
   get team(){return this.spec.team}
   get size(){return this.spec.chief?1.29:this.spec.boss?1.65:1}
   get paintScale(){return this.spec.chief?1.5:this.size}
@@ -2271,7 +2429,10 @@ class Player{
   spCount=0;subCount=0;shots=0;hits=0;lastKiller=-1;stamp=0;stampTime=0;stampLock=0
   regen=0;boost=0;wide=0;infinite=0;respawn=0;touchdown=0;maxCombo=0
   spring=0;rail=0;belt=0;tunnel=0;pickTime=0;pick=0;bulls=0;blinkHit=0
-  get gun(){return tunedGun(this.spec.weapon,this.spec.mods,this.spec.art)}
+  get proficiency(){
+    return this.equalGear?1:this.spec.level==null?(this.spec.proficiency||1):CPU_MASTERY[this.spec.level]
+  }
+  get gun(){return tunedGun(this.spec.weapon,this.spec.mods,this.spec.art,this.proficiency)}
   has(id){return this.spec.parts.includes(id)}
 }
 // ── 拡張コース。設置場所は全員が同じ地形から作り、所有者と時刻は親機が決める ──
@@ -2783,7 +2944,7 @@ class Sim{
     this.arena=new Arena(opt.stage,opt.players.length)
     this.paint=new Paint(this.arena)
     this.tempo=matchTempo(this.paint,opt.players.length)
-    this.players=opt.players.map((spec,i)=>new Player(i,{...spec}))
+    this.players=opt.players.map((spec,i)=>new Player(i,opt.equalGear?uniformKit(spec):{...spec},opt.equalGear))
     // 席・色・通信先を動かさず、同時に行う処理だけを公平に巡回する。
     // お題と協力ボスは初動から難度を調整した固定のシナリオ。
     this.order=this.players.slice()
@@ -3101,7 +3262,7 @@ class Sim{
     const speed=gun.speed
     const b={id:++this.nextId,x:p.x,y:p.y+1.1*p.size,z:p.z,owner:p.id,w,
       vx:Math.sin(yaw)*speed,vz:-Math.cos(yaw)*speed,vy:-Math.tan(pitch)*speed,gravity:2.1,
-      life:reach/(speed||1),damage,radius:r,trail:gun.trail,travel:0,jet:w===14?.141:w===15?.108:0}
+      life:reach/(speed||1),damage,radius:r,trail:gun.trail,shotWidth:gun.shotWidth||1,travel:0,jet:w===14?.141:w===15?.108:0}
     if(w===8){
       b.gravity=.7;b.vy=clamp(b.vy,-2.35,4.1);b.hitMask=0
       b.life*=clamp(1.32-1.94*pitch,.32,1)
@@ -3182,7 +3343,7 @@ class Sim{
     for(const t of this.tools)if(t.kind==='siphon'&&this.absorb(t,b,p))return false
     b.timer-=dt
     if(b.timer<=0){
-      b.timer+=.161
+      b.timer+=.161*(p.gun.interval/WEAPON_DATA[11].interval)
       // 直進で翼を広げ、旋回や小さな円を描くと片翼を畳む。遠くまで広く塗るか、小回りを取るか。
       const radius=b.radius*flightWidth(p,b,a)
       if(k)this.paint.wall(k,x,surface-.19,z,p.team,radius)
@@ -3210,7 +3371,7 @@ class Sim{
   fire(p,u,dt){
     const gun=p.gun,w=p.spec.weapon
     if(p.drone){p.pilotOff=!u.fire;return}
-    if(p.lock>1e-6||p.reloading)return
+    if(p.lock>1e-6||p.reloading||u.holdShot&&p.spec.level!==null)return
     if(w===11&&p.flight)return
     if(w===12){
       if(u.pull>0&&(u.fire||p.charge>0))p.charge=clamp(u.pull)
@@ -3225,13 +3386,16 @@ class Sim{
     const power=w===3?.32+.68*p.charge:w===12?p.charge:1
     p.charge=0;p.lastFire=this.elapsed
     if(w!==1)this.fx.push({kind:'muzzle',owner:p.id,x:p.x,y:p.y+1,z:p.z,team:p.team,size:HANDLING[w][5]})
-    const dx=Math.sin(p.yaw),dz=-Math.cos(p.yaw)
+    // 照準と弾のぶれを分離。視点やキャラクターが発射のたびに左右へ飛ばないようにする。
+    let yaw=p.yaw,pitch=p.pitch,aimRange=p.spec.level===null?0:p.plannedRange||0
+    if(p.spec.level!==null){yaw+=u.drift||0;pitch+=u.lift||0}
+    const dx=Math.sin(yaw),dz=-Math.cos(yaw)
     if(w===1){
       let reach=0
       for(let i=1;i<=4;i++){
         const x=p.x+dx*i*.42*gun.range/2.45,z=p.z+dz*i*.42*gun.range/2.45
         if(this.arena.boxAt(x,z)){
-          const b=this.arena.boxAt(x,z);this.paint.wall(b,x,p.y+.7,z,p.team,p.spec.chief?1.95:1.3);break
+          const b=this.arena.boxAt(x,z);this.paint.wall(b,x,p.y+.7,z,p.team,(p.spec.chief?1.95:1.3)*(gun.shotWidth||1));break
         }
         reach=i*.42*gun.range/2.45
       }
@@ -3243,13 +3407,12 @@ class Sim{
       for(const q of this.players){
         const forward=(q.x-p.x)*dx+(q.z-p.z)*dz
         const side=Math.abs((q.x-p.x)*dz-(q.z-p.z)*dx)
-        if(q.team!==p.team&&forward>-.3&&forward<gun.range*p.size+q.radius&&side<1.28+q.radius&&Math.abs(q.y-p.y)<1.4&&this.line(p.x,p.z,q.x,q.z))
+        if(q.team!==p.team&&forward>-.3&&forward<gun.range*p.size+q.radius&&side<1.28*(gun.shotWidth||1)+q.radius&&Math.abs(q.y-p.y)<1.4&&this.line(p.x,p.z,q.x,q.z))
           this.damage(q,gun.damage,p)
       }
-      this.fx.push({kind:'roll',x:p.x+dx*reach,z:p.z+dz*reach,y:p.y+.2,size:.6,team:p.team})
+      this.fx.push({kind:'roll',x:p.x+dx*reach,z:p.z+dz*reach,y:p.y+.2,size:.6*(gun.shotWidth||1),team:p.team})
       return
     }
-    let yaw=p.yaw,pitch=p.pitch,aimRange=p.spec.level===null?0:p.plannedRange||0
     // 小さな照準補助。壁の向こうには吸い付かない。
     if(p.spec.level===null){
       let best=.105
@@ -3268,13 +3431,13 @@ class Sim{
     }
     if(w>=8){p.pilotOff=false;this.launch(p,yaw,pitch,power,aimRange);return}
     for(let i=0;i<(w===2?7:w===6?3:1);i++){
-      const spread=w===2?(i-3)*.093:w===6?(i-1)*.116:w===3||w===7?0:(this.rng()-.5)*(w===5?.19:.067)
+      const spread=w===2?(i-3)*.093:w===6?(i-1)*.116:w===3||w===7||w===0&&u.drift!==undefined?0:(this.rng()-.5)*(w===5?.19:.067)
       const shift=w===5?(p.shots%2?.36:-.36):w===6?(i-1)*.094:0
       const gravity=w===4?19:w===3?.3:3.1
       const vy=-Math.tan(pitch)*gun.speed+(w===4?5.15:w===2?(this.rng()-.5)*2:0)
       this.shots.push({id:++this.nextId,x:p.x-dz*shift,y:p.y+1.1*p.size,z:p.z+dx*shift,owner:p.id,w,
         vx:Math.sin(yaw+spread)*gun.speed,vz:-Math.cos(yaw+spread)*gun.speed,vy,gravity,
-        life:gun.range*power/gun.speed,damage:gun.damage*power,radius:gun.radius,trail:gun.trail*power,travel:0,
+        life:gun.range*power/gun.speed,damage:gun.damage*power,radius:gun.radius,trail:gun.trail*power,shotWidth:gun.shotWidth||1,travel:0,
         jet:w===5?.135:w===6?.078:w===3?.054:w===0?.115:0})
     }
   }
@@ -3323,7 +3486,7 @@ class Sim{
           return false
         }
       }
-      const wide=b.w===10?.47:b.w===9?.279:.18
+      const wide=(b.w===10?.47:b.w===9?.279:.18)*(b.shotWidth||1)
       const hit=this.order.find(q=>q.team!==p.team&&q!==through&&!q.dead&&b.y>q.y-wide*.667&&b.y<q.y+q.height+wide*.667&&(b.x-q.x)**2+(b.z-q.z)**2<(q.radius+wide)**2)
       if(b.w===8){
         if(!wall&&hit&&!(b.hitMask&1<<hit.id)){
@@ -3412,7 +3575,7 @@ class Sim{
     if(!this.arena.valid(x,z,.2)||this.arena.boxAt(x,z)||this.arena.blocked(x,z)){x=p.x;z=p.z}
     this.tools.push({id:++this.nextId,kind:t.kind,owner:p.id,x,z,dx,dz,
       y:i===0?p.y+1:this.arena.height(x,z),vy:4.8,life:t.life,timer:0,hp:i===7?6:170,stop:false})
-    p.subLock=t.lock;p.subCount++
+    p.lastSub=this.elapsed;p.subLock=t.lock;p.subCount++
   }
   absorb(t,b,p){
     if(t.hp<=0||t.life<=0||this.players[t.owner].team===p.team||b.y>t.y+4.2||Math.abs(b.y-t.y)>4.3||
@@ -3796,7 +3959,153 @@ function lobAim(p,x,z,y){
   const d=Math.max(.06,Math.hypot(x-p.x,z-p.z)),t=d/p.gun.speed
   return clamp(Math.atan2(p.y+1.1*p.size-y+5.15*t-9.5*t*t,d),-.32,.62)
 }
+// 目線の高さで地形と門を検査。高台から低い遮蔽物を見下ろすこともできる。
+function botLineOfSight(g,p,q,d){
+  const a=g.arena,dx=q.x-p.x,dz=q.z-p.z
+  const eyes=p.y+p.height*.71,rise=q.y+q.height*.6-eyes
+  for(const t of g.tools)if(t.kind==='wall'&&g.players[t.owner].team!==p.team){
+    const dot=dx*t.dx+dz*t.dz
+    if(Math.abs(dot)<1e-5)continue
+    const k=((t.x-p.x)*t.dx+(t.z-p.z)*t.dz)/dot
+    if(k>0&&k<1&&eyes+rise*k<t.y+2.6&&Math.abs((p.x-t.x+dx*k)*t.dz-(p.z-t.z+dz*k)*t.dx)<1.95)return false
+  }
+  const n=Math.ceil(d/.54)
+  for(let j=1;j<n;j++){
+    const k=j/n,x=p.x+dx*k,z=p.z+dz*k
+    if(a.blocked(x,z))return false
+    const b=a.boxAt(x,z)
+    if((b?a.top(b,x,z):a.height(x,z))>eyes+rise*k-.04)return false
+  }
+  return true
+}
+function aimSpread(style,range,d,speed,inAir,hit,steady){
+  const movement=.84*clamp(speed/5.6)+(inAir?.84:0)
+  const far=1.15*clamp((d-2.9)/Math.max(4.5,range*.54))
+  const shake=.61*clamp((hit-1.02)/.48)
+  // 着弾までに対象が移動することによる誤差は、上級でも腕前だけで消せない。
+  return (style.aim+style.tracking*(movement+far)+style.aim*shake)*(1-.14*clamp(steady/1.87))
+}
+// ここで選んだ相手だけを戦術判断へ渡す。物陰では最後に見た座標だけが残り、
+// 見失うまで追っても壁の中を通して相手の移動や方向転換は読めない。
+class Awareness{
+  id=-1;seen=false;next=0;memoryUntil=0;readyAt=0;steadyFrom=0;lookAgain=0
+  count=0;pauseUntil=0;shots=0;refill=false;refillUntil=0;flinch=0;guard=0
+  reset(p){
+    this.id=-1;this.seen=false;this.next=this.memoryUntil=this.readyAt=this.pauseUntil=0
+    this.count=0;this.shots=p.shots;this.refill=false;this.lastDir=undefined
+    this.flinch=this.guard=0
+  }
+  observe(g,p,style){
+    const now=g.elapsed,lvl=p.spec.level??1
+    const rand=this.rand??=random((g.opt.seed|0)^Math.imul((p.rhythm??p.id)+1,0x61c88647))
+    if(this.seen&&g.players[this.id]?.dead)this.next=0
+    if(now+1e-6<this.next)return false
+    this.next=now+STEP*(lvl===0?4:lvl===1?3:lvl===2?2:1)
+    const forwardX=Math.sin(p.yaw),forwardZ=-Math.cos(p.yaw)
+    const limit=Math.max(11+lvl*1.74,p.gun.range*1.21+1)
+    let target=null,dist=0,best=Infinity
+    for(const q of g.order){
+      if(q.team===p.team||q.dead)continue
+      const x=q.x-p.x,z=q.z-p.z,d=Math.sqrt(x*x+z*z)
+      if(d>limit||forwardX*x+forwardZ*z<d*style.cone||!botLineOfSight(g,p,q,d))continue
+      const facing=(Math.sin(q.yaw)*x-Math.cos(q.yaw)*z)<-.77*d
+      // 席種、人間かCPUか、名前、色は採点に使わない。
+      let rank=d-(q.id===this.id?1.35:0)
+      if(q.shield>.16||q.invincible>.23)rank+=6
+      if(facing&&q.firing>0)rank-=1.35+lvl*.23
+      if(lvl>=1&&q.drone&&d<p.gun.range)rank-=2.6
+      if(lvl>=1&&g.opt.area&&q.team===g.leader&&d<p.gun.range)rank-=Math.min(3.3,d*.43)
+      if(lvl>=2)rank-=1.6*(1-q.hp/q.maxHp)
+      if(rank<best){dist=d;target=q;best=rank}
+    }
+    const visible=this.seen
+    if(!target){
+      this.seen=false
+      if(now>=this.memoryUntil)this.id=-1
+      return visible
+    }
+    const fresh=this.id!==target.id||!visible&&now>this.memoryUntil
+    if(fresh||!visible){
+      this.id=target.id
+      this.readyAt=now+style.reaction*(.8+rand()*.4)*(fresh?1:.43)
+      if(fresh)this.guessed=rand()<style.guess
+      this.steadyFrom=now;this.lookAgain=now;this.lastDir=undefined
+      const frames=this.frames??=[]
+      this.image=frames[target.id]??=Object.create(target)
+    }
+    this.memoryUntil=now+style.memory;this.seen=true
+    const dx=target.vx,dz=target.vz,speed=Math.hypot(dx,dz)
+    if(speed>1.2){
+      const dir=Math.atan2(dx,-dz)
+      if(this.lastDir!==undefined&&Math.abs(angleDiff(dir,this.lastDir))>.76){
+        this.steadyFrom=now
+        this.lookAgain=now+style.reaction*.26
+      }
+      this.lastDir=dir
+    }
+    const q=this.image
+    this.speed=speed;this.dist=dist;this.air=!target.grounded
+    this.x=q.x=target.x;this.z=q.z=target.z;q.y=target.y
+    // ふつうまでは観測位置だけ。高度を含め全武器で予測速度をゼロにする。
+    if(lvl<2)q.vx=q.vz=q.vy=0
+    else{
+      const e=5-lvl,f=1+e*(rand()-.61)*.24,angle=(rand()-.5)*.14*e
+      q.vx=(dx-dz*angle)*f;q.vz=(dz+dx*angle)*f;q.vy=target.vy*f
+    }
+    if(now+1e-6>=this.lookAgain)this.bearing=Math.atan2(q.x-p.x,p.z-q.z)
+    return fresh||!visible
+  }
+  // 数発ずつ撃ち、弾が出たときにだけ残りの発数を減らす。溜め中・ドローン操縦中は中断しない。
+  // 重い武器は2〜3発で姿勢を戻し、連射型はまとまった弾数を撃つ。
+  burstSize(p,style){
+    if(p.spec.chief)return style.burst+Math.floor(3*this.rand())
+    const gun=p.gun
+    const shots=Math.max(2,Math.min(style.burst,Math.round(1.03/(gun.interval+(gun.chargeTime||0)))))
+    return shots+Math.floor((shots<style.burst?2:3)*this.rand())
+  }
+  cadence(g,p,style,engaged){
+    const time=g.elapsed
+    if(this.shots!==p.shots){
+      this.shots=p.shots
+      if(engaged&&this.dist>p.gun.range)this.guessed=false
+      if(--this.count<=0||p.spec.level===0&&p.gun.interval>=1){
+        const breakTime=engaged?1:style.paintBreak
+        // 中央で密集したら、次の色と射線を確かめてから撃ち直す。
+        const check=g.opt.area&&!p.spec.chief?style.zoneCheck:0
+        const heavy=clamp((p.gun.interval+(p.gun.chargeTime||0)-.14)/.18)
+        const settle=p.spec.chief?0:heavy*(g.opt.area?style.zoneRest:style.rest)
+        this.pauseUntil=time+p.lock+(style.pause*breakTime+check+settle)*(.67+.66*this.rand())
+        this.count=this.burstSize(p,style)
+      }
+    }else if(!this.count)this.count=this.burstSize(p,style)
+    return time<this.pauseUntil
+  }
+  supply(g,p,u){
+    const level=p.spec.level??1,now=g.elapsed
+    if(p.infinite>0||p.drone||p.kart||p.flight){this.refill=false;return false}
+    if(!this.refill&&(p.reloading||p.ink<(level===0?p.gun.cost:level===1?p.gun.cost*1.13:p.gun.cost+11+4*level))){
+      this.refill=true;this.refillUntil=now+.38+.18*this.rand()
+      const back=this.seen?this.bearing+Math.PI:p.yaw+Math.PI
+      this.back=back
+      let best=-1e4
+      for(let i=0;i<8;i++){
+        const a=back+i*Math.PI*.25,x=p.x+2.41*Math.sin(a),z=p.z-2.41*Math.cos(a)
+        if(!g.arena.valid(x,z,.61)||!g.line(p.x,p.z,x,z,p.radius+.03))continue
+        const team=g.paint.owner(x,z)
+        const value=(team===p.team?4:team===0?0:-2.5)+3*Math.cos(a-back)
+        if(value>best){best=value;this.back=a}
+      }
+    }
+    if(!this.refill)return false
+    if(now>=this.refillUntil&&p.ink>=35+level*6){this.refill=false;return false}
+    const speed=g.paint.owner(p.x,p.z)===p.team&&now>=this.refillUntil?.12:.78
+    u.mx=Math.sin(this.back)*speed;u.mz=-Math.cos(this.back)*speed
+    u.run=false;u.sub=false
+    return true
+  }
+}
 class Brain{
+  sense=new Awareness();attackId=-1;followBearing=0
   wait=0;nextGoal=0;path=[];stuck=0;last={x:0,z:0};avoid=0;aim=0;control=blank();old=[];retreat=false;aggressive=false
   constructor(p){this.rhythm=p.rhythm??p.id;this.aim=p.yaw;this.wait=.08+this.rhythm*.05}
   choose(g,p,enemy,lvl,style){
@@ -3972,25 +4281,12 @@ class Brain{
     if(moved<Math.min(.25,style.delay*1.76)&&!p.flight&&!p.drone)this.stuck+=style.delay
     else this.stuck=0
     this.last={x:p.x,z:p.z}
-    let enemy,dist=100,best=1e5,high=-1
-    for(const q of g.order??g.players)if(q.team!==p.team){
-      if(lvl===4&&g.points(q.team)>high){this.rival=q.team;high=g.points(q.team)}
-      if(q.dead)continue
-      const d=distance(p,q)
-      let rank=d
-      // 中央を攻めるとき、遠くから撃ち続ける占拠者にも対応する。
-      if(lvl===1&&gun.ideal>=4&&gun.range>=7&&d<gun.range){
-        if(q.shield>.21||q.invincible>.25)rank+=6
-        if(g.opt.area&&q.team===g.leader&&g.line(p.x,p.z,q.x,q.z))rank-=Math.min(7.6,d*.73)
-      }
-      // 操縦中の本体に射線が通るなら、無防備な間に狙う。
-      if(lvl>=1&&q.drone&&d<Math.min(lvl===1?9:14,gun.range)&&!q.invincible&&!q.shield&&g.line(p.x,p.z,q.x,q.z))rank-=3.8
-      if(lvl===4){
-        if(!g.line(p.x,p.z,q.x,q.z))rank+=11
-        if(q.invincible>.35||q.shield>.39)rank+=7
-        rank-=1.86*(1-q.hp/q.maxHp)+(g.opt.area&&q.x*q.x+q.z*q.z<g.arena.zoneRadius**2?2.4:0)
-      }
-      if(rank<best){dist=d;enemy=q;best=rank}
+    const sight=this.sense,enemy=sight.seen?sight.image:null,dist=enemy?sight.dist:100
+    let high=-1
+    // スコアボードの首位は誰からでも見える。相手の現在位置を教えることはない。
+    if(lvl===4)for(const q of g.order)if(q.team!==p.team){
+      const score=g.points(q.team)
+      if(score>high){this.rival=q.team;high=score}
     }
     const was=this.retreat
     this.retreat=lvl>=2&&p.hp<p.maxHp*(this.retreat?.79:.29)
@@ -4007,17 +4303,21 @@ class Brain{
     if(!this.path.length||g.elapsed>this.nextGoal||was!==this.retreat||this.support&&(!aided||dist2(aided,this.support)>4))this.choose(g,p,enemy,lvl,style)
     if(this.support)this.nextGoal=Math.min(this.nextGoal,g.elapsed+.39)
     const pt=this.path[0],nav=Math.atan2(pt.x-p.x,p.z-pt.z)
-    let walk=nav,aim=nav,shoot=rand()<(lvl===0?.53:lvl===1?.83:1),pitch=.09+(rand()-.4)*.17
-    const see=enemy&&dist<Math.max(gun.range,10)&&g.line(p.x,p.z,enemy.x,enemy.z)
+    let walk=nav,aim=nav,shoot=rand()<(lvl===0?.82:lvl===1?.86:1),pitch=.09+(rand()-.4)*.17
+    const readRange=gun.range*(sight.guessed?1.13:1)
+    const see=enemy&&dist<Math.max(readRange,10)
     // 正面が混雑する時でも、長射程なら見えている占拠者を先に狙う。
     const challenge=see&&lvl===1&&g.opt.area&&enemy.team===g.leader&&dist<gun.range
-    const engage=see&&!this.retreat&&(!!this.support||challenge||dist<([4.8,gun.ideal>=7?12.5:8,11,15,21][lvl]+(p.spec.weapon===3?6:0))&&(!g.opt.area||dist<(lvl===1&&gun.ideal>=7?12:8)||lvl>1))
+    const early=see&&sight.guessed&&dist>gun.range&&dist<readRange
+    const engage=see&&!this.retreat&&(!!this.support||challenge||early||
+      dist<([Math.max(5,gun.range*.78),gun.ideal>=7?12.5:8,11,15,21][lvl]+(p.spec.weapon===3?6:0))&&
+      (!g.opt.area||dist<(lvl===1&&gun.ideal>=7?12:8)||lvl>1))
     if(engage){
       const travel=dist/(gun.speed||25)
       // 発射までに次の判断が来ないときだけ、今見えている相手の動きから照準を少し先へ送る。
       const charges=lvl>=3&&p.spec.weapon===3
       const settle=charges?Math.max(0,(1-p.charge)*gun.chargeTime-STEP):0
-      const lead=lvl<2?(lvl===1&&gun.ideal>=4?Math.min(.16,travel*.4):0):lvl===2?travel*.55:
+      const lead=lvl<2?0:lvl===2?travel*.72:
         charges?travel+Math.min(style.delay*.5,settle):travel*.94
       const toward=Math.atan2(enemy.x-p.x,p.z-enemy.z)
       aim=Math.atan2(enemy.x+enemy.vx*lead-p.x,p.z-enemy.z-enemy.vz*lead)
@@ -4036,7 +4336,7 @@ class Brain{
       }
       pitch=Math.atan2(p.y+1.1*p.size-enemy.y-enemy.height*.52-.5*3*travel*travel,dist)
       if(p.spec.weapon===4){
-        const time=lvl===0?0:lvl===1?travel*.35:lvl===2?travel*.76:lead
+        const time=lvl<2?0:lvl===2?travel*.76:lead
         const x=enemy.x+enemy.vx*time,z=enemy.z+enemy.vz*time
         aim=Math.atan2(x-p.x,p.z-z)
         pitch=lobAim(p,x,z,g.arena.height(x,z)+.27)
@@ -4045,7 +4345,7 @@ class Brain{
         const shot=this.intercept(g,p,enemy,dist,settle)
         aim=shot.yaw;pitch=shot.pitch
       }
-      shoot=lvl>0||rand()>.32
+      shoot=true
     }else if(lvl>=2&&p.spec.weapon===3)pitch=.045
 
     if(lvl>=3&&!this.retreat&&this.avoid<=g.elapsed&&p.spec.weapon!==1){
@@ -4507,8 +4807,10 @@ class Brain{
     }
     const weapon=p.spec.weapon
     const direct=weapon===5||weapon===6||weapon===14||weapon===15
-    const focusScale=lvl===1&&gun.ideal>=4&&gun.range>=7?(direct||weapon===0||weapon===12?.36:.62):1
-    this.aim=aim+(rand()-.5)*style.aim*2*focusScale
+    const aiming=engage&&!objective&&!cross&&(dist<=readRange||p.drone)
+    this.attackId=aiming?enemy.id:-1
+    this.followBearing=sight.bearing
+    this.aim=aim+(aiming?0:(rand()-.5)*style.aim*1.36)
     u.mx=Math.sin(walk)*style.pace;u.mz=-Math.cos(walk)*style.pace
     // 低難度は短い移動に限定。つよい以上は射程、体力、エリア、残り時間で選ぶ。
     const travel=distance(p,pt),hp=p.hp/p.maxHp,t=(g.elapsed+this.rhythm*2.1)%9
@@ -4542,6 +4844,7 @@ class Brain{
       if(threat===null)for(const b of g.shots){
         if((b.w!==0&&b.w!==4&&b.w!==5&&b.w!==6&&b.w!==7)||g.players[b.owner].team===p.team)continue
         const dx=p.x-b.x,dz=p.z-b.z,vel=b.vx*b.vx+b.vz*b.vz
+        if(dz*Math.cos(p.yaw)-dx*Math.sin(p.yaw)<Math.hypot(dx,dz)*style.cone||!g.line(p.x,p.z,b.x,b.z))continue
         const t=(dx*b.vx+dz*b.vz)/vel
         if(t<.09||t>.33||t>b.life)continue
         const spread=b.w===4?1.7:.56
@@ -4589,7 +4892,7 @@ class Brain{
       u.special=p.gauge>=100&&(artOf(p)!==4||dist<6||g.left<3)
     }
     if(lvl===4)this.decisive(g,p,u,enemy,dist,engage,objective,defend)
-    // 鬼はミニマップの矢印に向けて照準を回し、貫通光線が届く角度で発動する。
+    // 視野にいる相手への照準が揃ってから、貫通光線を発動する。
     if(lvl>=2&&p.spec.sub===5&&p.hp>p.maxHp*.78&&!g.opt.coop&&!g.opt.teamPlay)u.sub=false
     if(lvl>=2&&artOf(p)===7&&g.left>=4&&distance(p,{x:0,z:0})>6&&!objective&&dist>6.7)u.special=false
     if(lvl>=2&&artOf(p)===6&&g.left>=4&&Math.abs(angleDiff(p.yaw,this.aim))>.51)u.special=false
@@ -4597,25 +4900,69 @@ class Brain{
       this.aim=Math.atan2(enemy.x-p.x,p.z-enemy.z)
       u.special=Math.abs(angleDiff(p.yaw,this.aim))<Math.atan2(1.72,dist)
     }
+    if(lvl>=2&&!p.spec.chief&&!this.retreat&&!this.support){
+      // 照準を合わせるときは踏み止まり、長い移動では短い加速を挟む。
+      const careful=aiming&&dist>3&&!p.drone&&weapon!==1&&weapon!==13
+      if(careful){u.mx*=.79;u.mz*=.79}
+      if(!objective&&!defend&&!this.aggressive&&t>(lvl===2?1.86:lvl===3?2.42:4.9))u.run=false
+      if(u.sub&&p.lastSub!=null&&g.elapsed-p.lastSub<(lvl===2?8.4:lvl===3?7.75:4.6))u.sub=false
+    }
     this.control=u
     // 連射や直線射撃の武器では射線を短い間隔で合わせ直す。塗りの広い単発武器は着弾を待つ。
     const contact=g.opt.area&&(weapon===1||weapon===4||weapon===5||weapon===8||weapon===13)
     this.wait=style.delay*(.85+.3*rand())*(lvl===1?(contact?.64:direct?(g.opt.area&&weapon!==15?.747:.695):1):1)
   }
   read(g,p,dt){
+    const level=p.spec.level??1,style=CPU_DATA[level],s=this.sense
+    if(this.exiting)s.reset(p)
     this.wait-=dt
-    if(this.wait<=0||this.onTrack&&!p.flight)this.think(g,p)
-    const close=p.spec.level===1&&g.opt.area&&(p.spec.weapon===1||p.spec.weapon===5||p.spec.weapon===8||p.spec.weapon===13)
-    const max=(close?5.42:CPU_DATA[p.spec.level??1].turn)*dt
-    const delta=angleDiff(this.aim,p.yaw)
-    const finishCharge=g.opt.area&&!g.opt.coop&&p.spec.weapon===3&&p.spec.level>=1&&p.charge>0
-    let fire=finishCharge||this.control.fire&&(Math.abs(delta)<1.15||p.spec.weapon===1)
-    if(g.opt.area&&!g.opt.coop&&p.spec.level>=1&&(p.spec.weapon===8||p.spec.weapon===9&&(g.players.length===2||g.opt.teamPlay)||p.spec.weapon===13&&g.teams.length<=3)&&
+    const change=s.observe(g,p,style)
+    if(change||this.wait<=0||this.onTrack&&!p.flight)this.think(g,p)
+    const close=level===1&&g.opt.area&&(p.spec.weapon===1||p.spec.weapon===5||p.spec.weapon===8||p.spec.weapon===13)
+    const max=(close?5.42:style.turn)*dt,now=g.elapsed
+    const u={...this.control},armed=s.seen&&this.attackId===s.id
+    let aim=this.aim
+    // 戦術の再計算を待つ間は、目で追えた角度の差だけ反映する。
+    if(armed&&!p.drone)aim+=angleDiff(s.bearing,this.followBearing)
+    const searching=!s.seen&&s.id>=0&&now<s.memoryUntil
+    if(searching)aim=Math.atan2(s.x-p.x,p.z-s.z)
+    const delta=angleDiff(aim,p.yaw)
+    const finishCharge=g.opt.area&&!g.opt.coop&&p.spec.weapon===3&&level>=1&&p.charge>0
+    let fire=finishCharge||u.fire&&(Math.abs(delta)<(armed?.39:1.15)||p.spec.weapon===1)
+    if(g.opt.area&&!g.opt.coop&&level>=1&&(p.spec.weapon===8||p.spec.weapon===9&&(g.players.length===2||g.opt.teamPlay)||p.spec.weapon===13&&g.teams.length<=3)&&
         Math.abs(delta)>max+(p.spec.weapon===13?.51:.21))fire=false
     if(finishCharge&&this.shortCharge&&p.charge>=this.shortCharge&&Math.abs(delta)<.21)fire=false
     if(p.spec.weapon===12&&p.charge>0)fire=p.charge<(this.drawPower||.8)-.018&&g.left>.18
-    if(p.drone)fire=!this.retreat&&!this.recall
-    return {...this.control,yaw:p.yaw+clamp(delta,-max,max),fire}
+    const delay=s.seen&&now<s.readyAt,rest=s.cadence(g,p,style,armed)
+    const supply=s.supply(g,p,u)
+    const far=armed&&s.dist>p.gun.range*(s.guessed?1.13:1)
+    if(searching||delay){u.sub=false;u.special=false}
+    const short=s.seen&&!s.guessed&&s.dist>p.gun.range&&s.dist<p.gun.range*1.14&&Math.abs(angleDiff(p.yaw,s.bearing))<.36
+    if(p.flash>.2&&now>=s.guard){
+      s.flinch=now+.08+.21*style.reaction
+      s.guard=now+1.25+level*.14
+    }
+    if(level===0&&!armed&&!p.drone&&p.ink<76)fire=true
+    const wait=searching||delay||far||short||supply||rest||now<s.flinch
+    if(wait){
+      // 初級では指を離すのが遅く、発射直後の硬直中に回復を始めにくい。
+      fire=level<2&&rest&&p.lock>1e-6&&!supply&&!delay&&!searching
+      u.holdShot=true
+    }
+    if(p.drone){
+      // 不慣れな操縦者は遠くまで飛ばさず、手元に戻ってから構え直す。
+      const recall=level===0&&now-p.lastFire>.82+.18*Math.sin(this.rhythm+p.shots*1.9)
+      fire=!recall&&!this.retreat&&!this.recall;u.holdShot=false
+      if(recall)s.pauseUntil=Math.max(s.pauseUntil,now+1.28)
+    }
+    if(level>=2&&u.sub&&p.ink<p.gun.cost+SUB_DATA[p.spec.sub].cost+12)u.sub=false
+    u.yaw=p.yaw+clamp(delta,-max,max);u.fire=fire
+    if(armed&&!p.drone&&!wait&&p.lock<=1e-6&&!p.reloading&&(fire||p.charge>0)){
+      const spread=aimSpread(style,p.gun.range,s.dist,s.speed,s.air,p.hit,now-s.steadyFrom)
+      u.drift=(s.rand()*2-1)*spread
+      u.lift=(s.rand()*2-1)*spread*.54
+    }
+    return u
   }
 }
 
@@ -4888,6 +5235,44 @@ function extendedSlot(d,w){
 }
 const weaponSkin=(d,i)=>d.gear.coat===undefined?(d.gear.finishes?.[i]??weaponRecord(d,i).skin):3+d.gear.coat
 const weaponMastery=(d,w)=>mastery(weaponRecord(d,w).mastery)
+// 「おまかせ」は選択肢。試合に渡す前に実際の階級へ変換し、XP・RPとも実際の敵を使う。
+const AUTO_CPU=CPU_DATA.length
+function autoLevel(d){
+  if(d?.cpuForm)return d.cpuForm.tier
+  // 履歴のなかった版は初回だけ通算成績を参考にする。初めてなら「ふつう」。
+  const s=d?.stats
+  if(!s||s.games<6)return 1
+  const winRate=s.wins/s.games
+  return winRate<.33?0:winRate>=.83?3:winRate>=.66?2:1
+}
+const realLevel=(o,i)=>o.levels[i-1]===AUTO_CPU?(o.autoTier??1):(o.levels[i-1]??1)
+function noteBattle(data,game,p,gain){
+  const opt=game.opt
+  if(opt.practice||opt.daily||opt.challenge>=0||opt.coop||game.interrupted||gain.tied>1&&gain.place===1)return
+  if(!opt.players.some(v=>v.team!==p.team&&v.level!==null))return
+  const f=data.cpuForm??={tier:autoLevel(data),run:0,recent:[]}
+  const mark=gain.win?1:-1
+  f.recent.push(+gain.win)
+  if(f.recent.length>6)f.recent.shift()
+  if(f.run===mark){
+    f.tier=clamp(f.tier+mark,0,3)
+    f.run=0
+  }else f.run=mark
+}
+function replayOptions(o,d){
+  const autoTier=autoLevel(d)
+  const players=o.players.map((s,i)=>{
+    if(s.level===null)return o.equalGear?uniformKit(s):{...s,proficiency:weaponMastery(d,s.weapon)}
+    if(s.chief||s.boss||o.levels?.[i-1]!==AUTO_CPU)return s
+    return {...s,level:autoTier,name:CPU_DATA[autoTier].name+'CPU'+(i+1)}
+  })
+  return {...o,autoTier,players}
+}
+function masteryInfo(d,w){
+  const points=weaponRecord(d,w).mastery,rank=mastery(points)
+  const floor=LEVEL_DATA.mastery[rank-1],goal=LEVEL_DATA.mastery[rank]
+  return {w,rank,points,left:goal?goal-points:0,progress:goal?(points-floor)/(goal-floor):1}
+}
 function attachMod(d,w,i){
   if(!Number.isInteger(w)||!WEAPON_DATA[w]||!Number.isInteger(i)||!MODS[i]||!ownsWeapon(d,w))return false
   const g=d.gear,installed=wornMods(g,w)
@@ -5159,6 +5544,7 @@ function finish(game,id,data,date=localDate()){
   const rating=rankResult(game,p,data.rankPoints)
   data.rankPoints=rating.points
   const stars=grade(game,p),oldMastery=mastery(weaponRecord(data,w).mastery),money=coins(data)
+  noteBattle(data,game,p,gain)
   stats.games++;stats.wins+=+win;stats.painted+=Math.round(p.painted);stats.kills+=p.kills
   if(w<6){stats.uses[w]++;stats.mastery[w]+=base}
   else{const slot=extendedSlot(data,w);slot.uses++;slot.mastery+=base}
@@ -5211,12 +5597,12 @@ function finish(game,id,data,date=localDate()){
     if(!data.bossWins)unlocked.push('称号「'+CHIEF_TITLE+'」')
     data.bossWins=(data.bossWins||0)+1
   }
-  const nowMastery=weaponMastery(data,w)
+  const skill={...masteryInfo(data,w),from:oldMastery},nowMastery=skill.rank
   for(let m=oldMastery+1;m<=nowMastery;m++)unlocked.push(p.gun.name+' 熟練度'+m+'　'+masteryRewards(m).join('・'))
   const battlePay=arenaCoins(base,win,p.captures)
   const book=data.market??={}
   book.purse=(book.purse||0)+battlePay
-  game.receipt={...gain,best,rating,battlePay,bonus,bonuses,total,before,after,road,starGain,gifts,achieved,unlocked,stars,win,coins:coins(data)-money}
+  game.receipt={...gain,best,rating,skill,battlePay,bonus,bonuses,total,before,after,road,starGain,gifts,achieved,unlocked,stars,win,coins:coins(data)-money}
   return game.receipt
 }
 // お気に入りは勝敗や所持品を持たず、選んだ組み合わせだけを参照する。
@@ -5272,6 +5658,10 @@ function validate(data){
   check(typeof data.named==='boolean'&&typeof data.tutorial==='boolean')
   if(data.rankPoints!==undefined)check(int(data.rankPoints,RANK_LIMIT))
   if(data.records!==undefined)checkBests(data.records,check,int)
+  if(data.cpuForm!==undefined){
+    const f=data.cpuForm
+    check(int(f?.tier,3)&&[-1,0,1].includes(f.run)&&Array.isArray(f.recent)&&f.recent.length<=6&&f.recent.every(n=>int(n,1)))
+  }
   if(data.hero!==undefined)check(int(data.hero,3))
   if(data.sets!==undefined)check(Array.isArray(data.sets)&&data.sets.length===3&&data.sets.every(k=>k===null||kitAllowed(data,k)))
   if(data.shards!==undefined)check(int(data.shards))
@@ -5322,6 +5712,7 @@ function validate(data){
   check(Array.isArray(data.missions)&&data.missions.length<=missions.length&&data.missions.every(i=>int(i,missions.length-1)))
   check(Array.isArray(data.daily)&&data.daily.every(d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)))
   if(c.equalGear!==undefined)check(typeof c.equalGear==='boolean')
+  for(const k of ['autoSolo','autoRoom'])if(c[k]!==undefined)check(int(c[k],7))
   check(int(c.quality,3)&&num(c.sensitivity,.25,3)&&num(c.bgm,0,1)&&num(c.sfx,0,1)&&['auto','touch','pc'].includes(c.layout))
   check(Array.isArray(c.buttons)&&c.buttons.length===4&&c.buttons.every(b=>num(b.x,5,95)&&num(b.y,10,90)))
   return data
@@ -6185,7 +6576,7 @@ function useReserve(game,id,cpuOn){
   const p=game.players[id],initial=game.opt.players[id]
   if(initial.level!==null||!!p.reserve===cpuOn)return
   p.reserve=cpuOn
-  p.spec={...initial}
+  p.spec=game.opt.equalGear?uniformKit(initial):{...initial}
   if(cpuOn){p.spec.name='ふつうCPU'+(id+1);p.spec.level=1;game.brains[id]=new Brain(p)}
   else game.brains[id]=null
 }
@@ -12916,7 +13307,7 @@ class Splashes extends T.Group{
     if(kind==='muzzle'){
       const f=this.flashes[event.owner]
       if(!f)return
-      f.t=.106;f.size=size;f.lit=true
+      f.t=.106;f.size=size*(owner?.gun.shotWidth||1)**2;f.lit=true
       if(event.owner===me)this.kick=Math.min(.126,this.kick+.025*size)
       return
     }
@@ -13883,10 +14274,12 @@ class FlightArt extends T.Group{
   begin(sim,p,actor,q,dt){
     this.cursor=0
     const tint=flowId(p)
+    this.shotWidth=p.gun.shotWidth||1
     this.tint=tint
     for(const m of this.shapes)m.visible=false
     if(this.thread){
       this.thread.visible=false
+      this.thread.scale.x=this.thread.scale.y=this.shotWidth
       if(this.hot)this.hot.visible=false
       if(this.thread.material.userData.flow)this.thread.material.userData.flow.value=tint
       nozzle(actor,p,this.tip)
@@ -13905,6 +14298,7 @@ class FlightArt extends T.Group{
       }
     }
     if(this.dots){
+      this.target.scale.setScalar(this.shotWidth)
       this.dots.visible=this.target.visible=!p.dead&&p.charge>.02&&p.id===me
       if(!this.dots.visible)return
       nozzle(actor,p,this.tip)
@@ -13926,6 +14320,7 @@ class FlightArt extends T.Group{
   place(b,pos,time,sim){
     if(this.w!==b.w||this.cursor>=this.shapes.length)return false
     const m=this.shapes[this.cursor++]
+    m.scale.setScalar(this.shotWidth)
     m.visible=true;m.position.copy(pos)
     if(m.material.userData.flow)m.material.userData.flow.value=this.tint
     if(b.w===8){
@@ -13937,13 +14332,13 @@ class FlightArt extends T.Group{
       const p=sim.players[b.owner],a=Math.atan2(b.vx,-b.vz),width=flightWidth(p,b,a)
       const lean=clamp(angleDiff(p.yaw,a),-.66,.66)
       m.rotation.set(-.136,-a,.13*Math.cos(time*13)-.74*lean,'YXZ')
-      m.scale.x=width
-      this.thread.scale.x=this.thread.scale.y=width*1.8
+      m.scale.x=width*this.shotWidth
+      this.thread.scale.x=this.thread.scale.y=width*1.8*this.shotWidth
       this.end.set(b.x,sim.arena.height(b.x,b.z)+.15,b.z)
       this.line(pos,this.end)
     }else{
       m.material.uniforms.prism.value=this.tint
-      m.scale.setScalar(1+.046*Math.sin(time*8+b.id))
+      m.scale.setScalar(this.shotWidth*(1+.046*Math.sin(time*8+b.id)))
       return false
     }
     return true
@@ -14427,6 +14822,7 @@ class View{
       this.banner.setAttribute('role','status')
       this.banner.innerHTML='<div class="panel"><h2>3D画面を復元中…</h2><small>'+(sim?.opt.network?'対戦は進行しています。':'試合の状況を保っています。')+'</small></div>'
       document.body.append(this.banner)
+      syncRewardVisibility()
       if(sim?.opt.network)this.chartTimer=setTimeout(()=>this.relieve(),mode==='play'?94:950)
       // ソロの初回停止では、通常の復元通知を待っても届かなければ試合を保ったまま先に描画先を交換する。
       // 通信中は代替画面で遊べるので既存の待ち時間を守り、連続中断時も再生成を急がない。
@@ -14534,6 +14930,7 @@ class View{
     if(!this.lost||this.relief)return
     this.relief=new ReliefView()
     this.banner?.remove();this.banner=null
+    syncRewardVisibility()
     if(this.resumeSim===sim&&mode==='pause'&&!document.hidden&&!portrait.matches)pause()
     this.resumeSim=null
     this.relief.draw(this,this.activeSim,this.activeSim===sim?me:0,0)
@@ -14590,6 +14987,7 @@ class View{
       if(this.renderer.getContext().isContextLost())throw Error('3D画面を再接続します')
       clearTimeout(this.chartTimer);this.relief?.dispose();this.relief=null
       this.banner?.remove();this.banner=null;this.resumeSim=null
+      syncRewardVisibility()
       this.partiallyReady=false
       this.restoredAt=performance.now()
       speedLog.returned()
@@ -15088,16 +15486,17 @@ class View{
     this.bullets.forEach((m,i)=>{
       this.flightArt[i]?.begin(sim,sim.players[i],this.actors[i].a,this.splashes.flashes[i],dt)
       m.count=0
-      const hue=m.material.userData.flow
-      if(hue){
-        hue.value=flowId(sim.players[i])
-        m.material.emissiveIntensity=hue.value?.034:.22
-      }
+      const hue=m.material.userData.flow,p=sim.players[i]
+      if(hue)hue.value=flowId(p)
+      m.userData.shotWidth=p.gun.shotWidth||1
+      m.material.emissiveIntensity=(hue?.value ? .034 : .22)*(1+.045*(p.proficiency-1))
     })
     const {matrix,axis,dir,pt,scale,turn}=this.shotMath??={matrix:new T.Matrix4(),axis:V(0,1,0),dir:V(),pt:V(),scale:V(),turn:new T.Quaternion()}
     for(const b of sim.shots){
       const m=this.bullets[b.owner]
-      const r=b.w===4?.28:b.w===3?.19:b.w===6?.099:b.w===7?.23:b.w===10?.294:b.w===12?.186:b.w===15?.124:b.w===16?.188:.14
+      // 通信では従来の弾データのまま。発射者の装備から幅を再現し、特殊技の援護弾は区別する。
+      const wide=b.shotWidth??(b.w===sim.players[b.owner].spec.weapon&&!(b.w===5&&Math.hypot(b.vx,b.vz)<25.5||b.w===6&&Math.hypot(b.vx,b.vz)<33)?m.userData.shotWidth:1)
+      const r=wide*(b.w===4?.28:b.w===3?.19:b.w===6?.099:b.w===7?.23:b.w===10?.294:b.w===12?.186:b.w===15?.124:b.w===16?.188:.14)
       dir.set(b.vx,b.vy,b.vz).normalize();turn.setFromUnitVectors(axis,dir)
       const flash=this.splashes.flashes[b.owner]
       const lag=sim.delay||0
@@ -15903,6 +16302,7 @@ function wipe(cx=innerWidth*.5,cy=innerHeight*.5){
 }
 function celebrateHTML(r){
   const flags=[]
+  if(r.skill&&r.skill.rank>r.skill.from)flags.push([WEAPON_DATA[r.skill.w].name,'','forge'])
   if(r.rating?.promotion)flags.push(['ランク昇格！',r.rating.after.name,'promote'])
   if(r.before<r.after)flags.push(['レベルアップ！','Lv. '+r.before+' → '+r.after,'levelUp'])
   for(const step of r.road??[])if(step.major)flags.push(['★ Lv.'+step.lv+'　特別ボーナス ★','コイン ＋'+step.gift,'jubilee'])
@@ -15914,13 +16314,20 @@ function celebrateHTML(r){
   if(r.best?.highs.length)flags.push(['新記録！',r.best.highs.map(k=>recordShort[recordKeys.indexOf(k)]+'　'+showBest(r.best.value,k)),'breakRecord'])
   if(r.achieved.length)flags.push(['ミッション達成！',r.achieved,'achieved'])
   const cues={breakRecord:'reward',promote:'reward',levelUp:'level',jubilee:'reward',unseal:'unlock',achieved:'reward',pearl:'unlock','prism hueTrail':'unlock'}
-  const prizes=flags.map(([title,line,cls],i)=>{
+  let delay=.22
+  const prizes=flags.map(([title,line,cls])=>{
+    const wait=delay.toFixed(2)
+    delay+=cls==='forge'?3.18:1.91
+    if(cls==='forge'){
+      const s=r.skill
+      return `<div class="ribbon forge" data-cue="unlock" style="--delay:${wait}s"><small>武器強化！　${title}</small><b>熟練度 ${s.from} → ${s.rank}</b>${boostGrid(s,s.from)}</div>`
+    }
     const list=Array.isArray(line)?line:[line]
     const many=list.length>2
     const caption=title+(many?' 全'+list.length+'件':'')
     const shown=many?[list[0],'ほか '+(list.length-1)+'件']:list
     const compact=shown.length>1||shown[0].length>8&&cls!=='levelUp'
-    return `<div class="ribbon ${cls} ${compact?'long':''}" data-cue="${cues[cls]}" style="--delay:${1.91*i+.22}s"><small>${caption}</small>${shown.map(v=>'<b>'+(cls==='promote'?crest(r.rating.points):'')+safe(v)+'</b>').join('')}</div>`
+    return `<div class="ribbon ${cls} ${compact?'long':''}" data-cue="${cues[cls]}" style="--delay:${wait}s"><small>${caption}</small>${shown.map(v=>'<b>'+(cls==='promote'?crest(r.rating.points):'')+safe(v)+'</b>').join('')}</div>`
   }).join('')
   return '<div class="celebration">'+prizes+'</div>'
 }
@@ -16059,7 +16466,11 @@ function showXP(){
   btn.lastElementChild.textContent=panel.hidden?'内訳 ＋':'閉じる'
   if(!panel.hidden){
     const rect=btn.closest('.sheet')
-    rect.scrollTo({top:rect.scrollTop+btn.getBoundingClientRect().top-rect.getBoundingClientRect().top-10,behavior:'smooth'})
+    // 末尾までの高さが足りない場合、直前のレベル表示の途中で自動停止しない。
+    const offset=el=>rect.scrollTop+el.getBoundingClientRect().top-rect.getBoundingClientRect().top-8
+    const y=offset(btn),max=rect.scrollHeight-rect.clientHeight
+    const top=y<=max?y:offset(rect.querySelector('.gain'))
+    rect.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
   }
 }
 function present(r,message){
@@ -16077,7 +16488,7 @@ function present(r,message){
     ${rankings()}${bestResult(p,r)}${awards()}
     <div class="gain"><div class="line"><span>レベル ${r.before===lv?lv:r.before+' → '+lv}</span><strong>＋${r.total} 経験値</strong></div>
     <div class="track"><b style="--gain:${progress}%;width:${progress}%"></b></div><small>${(count?'次のスター':'次のレベル')+'まで '+left.toLocaleString()+' XP'}　<span class="cashAward">★ ＋${r.coins||0}枚${r.gifts?'（レベル特典 '+r.gifts+'）':''}</span></small></div>
-    ${xpReport(r)}
+    ${xpReport(r)}${masteryResult(r)}
     ${r.unlocked.length?'<div class="unlock">解放　'+r.unlocked.join('・')+'</div>':''}
     ${r.achieved.length?'<div class="meta">達成　'+r.achieved.join('・')+'</div>':''}${detailsTable()}</div>
     <div class="menuBottom">${foot}</div></div>${wins||lv>r.before?confetti():''}</section>`
@@ -16089,7 +16500,12 @@ function present(r,message){
   view.reset(curtain)
   finalTime=0
   showHero()
+  syncRewardVisibility()
   beginRewards(ui.querySelector('.resultPage'),sim)
+}
+// 復旧中、別タブ、縦画面の間は強化札や加算の時計を止める。成績の保存とは独立。
+function syncRewardVisibility(){
+  if(mode==='result')ui.querySelector('.resultPage')?.toggleAttribute('data-covered',!!view.banner||document.hidden||portrait.matches)
 }
 // シーンの再構築中に、CSSの解放演出や経験値の加算が一気に終わるのを防ぐ。
 // 最初の画面を一度ブラウザに渡し、その後に表示を進める。効果音は各札の登場時に鳴らす。
@@ -16222,12 +16638,12 @@ function result(){
 }
 const TIMES=[120,180,300,420]
 function setupPlan(lobby=false){
-  const count=lobby?4:2
-  return {stage:favoriteStage,equalGear:profile?.settings?.equalGear===true,duration:recommendTime(favoriteStage,count),autoTime:true,widePlay:true,count,levels:[1,1,1],area:false,coop:false,teamPlay:false,items:true,events:true}
+  const count=lobby?4:2,mask=profile?.settings?.[lobby?'autoRoom':'autoSolo']||0
+  return {stage:favoriteStage,autoTier:autoLevel(profile),equalGear:profile?.settings?.equalGear===true,duration:recommendTime(favoriteStage,count),autoTime:true,widePlay:true,count,levels:[0,1,2].map(i=>mask&(1<<i)?AUTO_CPU:1),area:false,coop:false,teamPlay:false,items:true,events:true}
 }
 function battleOptions(o){
   const kind=o.teamPlay?2:o.coop?1:0
-  const crew=[1,2,3].map((i,k)=>'<label data-pc="'+i+'"><span>CPU '+i+'</span>'+select('cpu'+i,CPU_DATA.map(c=>c.name+'　×'+c.xp.toFixed(1)),o.levels[k])+'</label>').join('')
+  const crew=[1,2,3].map((i,k)=>'<label data-pc="'+i+'"><span>CPU '+i+'</span>'+select('cpu'+i,[...CPU_DATA.map(c=>c.name+'　×'+c.xp.toFixed(1)),'おまかせ'],o.levels[k])+'</label>').join('')
   const count=[2,3,4].map(i=>'<option value="'+i+'"'+(i===o.count?' selected':'')+'>'+i+'人</option>').join('')
   return '<div class="optGrid"><label>参加人数<select id="count">'+count+'</select></label><label>対戦形式'+select('format',['個人戦','協力バトル','チームバトル'],kind)+'</label><label>ルール'+select('rule',['ペイントバトル','エリアキープ'],+o.area)+'</label><label>時間'+select('duration',[...TIMES.map(t=>t/60+'分'),'おすすめ'],o.autoTime?4:TIMES.indexOf(o.duration))+'</label></div>'+
     '<div class="optGrid cpuGrid">'+crew+'<small class="lineup"></small></div>'+extras(o)
@@ -16254,7 +16670,12 @@ function setBattlePanel(lobby=false){
     for(let i=1;i<=3;i++){
       const el=$('[data-pc="'+i+'"]')
       el.hidden=i<people||i>=n||coop&&i===n-1
-      el.firstElementChild.textContent=(coop||team&&i===1?'味方':team?'相手':'')+'CPU'+(i+1)+(coop||team&&i===1?'':' ・ XP')
+      const ally=coop||team&&i===1,role=ally?'味方':team?'相手':''
+      const auto=getVal('cpu'+i)===AUTO_CPU,tier=CPU_DATA[autoLevel(profile)]
+      const text=auto?tier.name+(ally?'':' ×'+tier.xp.toFixed(1)):ally?'':'・ XP'
+      el.firstElementChild.textContent=role+'CPU'+(i+1)+' '+text
+      el.classList.toggle('usingAuto',auto)
+      el.querySelector('select').onchange=()=>sync(el)
     }
     $('.lineup').textContent=coop?'鬼神ボス　経験値 ×3.0':team?'2対2 ・ 敵の平均倍率':n+'人がそれぞれの色で勝負'
     $('.cpuGrid').classList.toggle('allHuman',n<=people+(coop?1:0))
@@ -16268,7 +16689,7 @@ function setBattlePanel(lobby=false){
 function readBattlePanel(){
   const stage=getVal('course'),count=getVal('count'),autoTime=getVal('duration')===4
   return {stage,count,autoTime,equalGear:!!getVal('equalGear'),widePlay:!getVal('widePlay'),duration:autoTime?recommendTime(stage,count):TIMES[getVal('duration')],
-    levels:[1,2,3].map(i=>getVal('cpu'+i)),area:!!getVal('rule'),coop:getVal('format')===1,teamPlay:getVal('format')===2,
+    autoTier:autoLevel(profile),levels:[1,2,3].map(i=>getVal('cpu'+i)),area:!!getVal('rule'),coop:getVal('format')===1,teamPlay:getVal('format')===2,
     items:!getVal('items'),events:!getVal('events')}
 }
 function loadout(d,w){
@@ -16279,11 +16700,15 @@ function mySpec(team=1){
   const g=profile.gear
   return {...human(team),hero:favorite,...loadout(profile,activeGun(g)),sub:g.sub,style:[...g.style],parts:[...g.parts],name:profile.name,rp:profile.rankPoints||0,star:playerStars(profile),charm:profile.shards>=3,rainbow:canPrism(profile)&&g.rainbow===true,...(earlyPrism(profile)&&g.rainbow?{prismCarry:true}:{}),...(canPearl(profile)&&g.pearl?{pearl:true}:{}),stamps:[...g.stamps]}
 }
-function rememberRules(plan){
-  const s=profile.settings,prev=s.equalGear
-  if(!!prev===plan.equalGear)return plan
-  s.equalGear=plan.equalGear
-  if(!save()){if(prev===undefined)delete s.equalGear;else s.equalGear=prev}
+function rememberRules(plan,lobby=false){
+  const s=profile.settings,k=lobby?'autoRoom':'autoSolo',prev=s.equalGear,old=s[k]
+  const mask=plan.levels.reduce((m,v,i)=>v===AUTO_CPU?m|(1<<i):m,0)
+  if(!!prev===plan.equalGear&&(old||0)===mask)return plan
+  s.equalGear=plan.equalGear;s[k]=mask
+  if(!save()){
+    if(prev===undefined)delete s.equalGear;else s.equalGear=prev
+    if(old===undefined)delete s[k];else s[k]=old
+  }
   return plan
 }
 function localOptions(){
@@ -16420,7 +16845,7 @@ const LESSONS=[
 function learn(){
   me=0
   const opt={...options(),practice:true,lesson:true,duration:86400,items:false,events:false,stage:3,
-    players:[{...mySpec(),weapon:0,sub:0,skin:0},{...cpu(2),dummy:true,name:'練習人形'}]}
+    players:[{...mySpec(),...loadout(profile,0),sub:0,art:0,skin:0},{...cpu(2),dummy:true,name:'練習人形'}]}
   start(opt)
 }
 const PLAY_TIPS=[
@@ -16430,6 +16855,9 @@ const PLAY_TIPS=[
   ['◎','地図を開いて「ここに集合」','右上の地図をタップ、Mキー、またはパッドのセレクトで拡大。チーム戦や協力戦では、地図をタップして味方を呼べます。'],
   ['4','4色で勝負、2対2、協力戦','CPUの強さは5段階。協力戦では体力3倍の鬼神ボスが登場！　集合合図で味方と挟み撃ちして、勝利称号を手に入れよう。'],
   ['＋','宝箱と白色・虹色インク','高台や外周の宝箱から経験値と星のかけらを入手。3個でタンクに飾りが付きます。白色はLv50、虹色はLv70。「装備」で試着できます。'],
+  ['↔','CPUの狙いを外そう','敵の正面で立ち止まらず、横に動いて切り返そう。物陰に入ると狙い直しになります。連射が止まった時や、インクの補充で下がった時が塗り返すチャンス！'],
+  ['↕','CPUの「おまかせ」','対CPU戦で2連勝すると1段階上がり、2連敗すると下がります。よわいから鬼まで自動で調整。通信では親機の成績で選び、実際の相手の強さで経験値を計算します。'],
+  ['↑','使うほど強くなる武器','試合の基本点が熟練ptになります。熟練度10で射程・塗り・判定・インク効率が15％アップ。連射は10％速く、溜め武器は溜め時間が10％短くなります。装備統一は全員熟練度1。'],
   ['★','新しい武器とショップ','練習場なら全17武器をいつでも体験！ 試合の成績・50 XPごとに1枚・宝箱で3枚・毎日のログインで6枚のコインが入り、ショップで武器を先行解放できます。']
 ]
 const tipCard=(i,lesson=false)=>{
@@ -17027,23 +17455,25 @@ function requestFitChoice(r){
 }
 function weaponStats(n,g){
   const power=g.damage,walk=(n===5?1.13:n===1?1.148:1)*(g.mobility||1)
-  const rate=1/g.interval
+  const rate=1/(g.interval+(g.chargeTime||0))
   return [
     ['射程',g.range/32,+g.range.toFixed(1)+'m'],
-    ['連射',Math.sqrt(rate/19),+rate.toFixed(1)+'/秒'],
+    [g.chargeTime?'溜め':'連射',Math.sqrt(rate/19),g.chargeTime?+g.chargeTime.toFixed(3)+'秒':+rate.toFixed(1)+'/秒'],
     ['威力',Math.sqrt(power/135),+power.toFixed(1)+(n===2?'×7':n===6?'×3':'')],
-    ['塗り半径',g.radius/3.1,+g.radius.toFixed(2)+'m'],
-    ['燃費',1-g.cost/20,'消費'+(+g.cost.toFixed(2))],
+    ['塗り・判定',g.radius/3.1,+g.radius.toFixed(2)+'m'],
+    ['効率',1-g.cost/20,'消費'+(+g.cost.toFixed(2))],
     ['移動',walk/1.29,'×'+(+walk.toFixed(2))]
   ]
 }
 function statBars(r,t){
   const m=r.pick.kind==='modify',w=gearFocus,old=m?w:activeGun(profile.gear)
-  const ref=weaponStats(old,gunFor(profile.gear,old)),next=weaponStats(w,gunFor(t.copy.gear,w))
+  const ref=weaponStats(old,gunFor(profile.gear,old,weaponMastery(profile,old))),next=weaponStats(w,gunFor(t.copy.gear,w,weaponMastery(t.copy,w)))
+  const b=masteryText(w,weaponMastery(t.copy,w))
+  const gain=[b[0],b[3],null,b[1],b[2],null]
   return '<div class="barList" aria-label="装備中との比較">'+next.map(([name,val,value],i)=>{
     const [,prev,label]=ref[i],diff=val-prev
     const color=Math.abs(diff)<.0005?'same':diff>0?'better':'worse'
-    return '<div class="barStat '+color+'" title="現在 '+label+'"><span>'+name+'</span><i style="--at:'+clamp(prev*100,1,99)+'%;--val:'+clamp(val*100,2,100)+'%"></i><b>'+(color==='same'?'':diff>0?'▲ ':'▼ ')+value+'</b></div>'
+    return '<div class="barStat '+color+'" title="現在 '+label+'"><span>'+name+'</span><i style="--at:'+clamp(prev*100,1,99)+'%;--val:'+clamp(val*100,2,100)+'%"></i><b>'+(color==='same'?'':diff>0?'▲ ':'▼ ')+value+'</b><em aria-label="'+(gain[i]?gain[i].join(' '):'強化対象外')+'">'+(gain[i]?.[1]||'')+'</em></div>'
   }).join('')+'</div>'
 }
 function pickCard(r,kind,i,name,info,on,locked,icon='',cls=''){
@@ -17086,11 +17516,11 @@ function lockerPane(r,t){
   if(r.tab===0){
     const gun=WEAPON_DATA[w],rank=weaponMastery(d,w),tech=wornMods(g,w)
     const bars=statBars(r,t)
-    const guide='<div class="barGuide"><i></i> 現在の性能　<span>▲ 高い</span> <b>▼ 低い</b></div>'
+    const guide='<div class="barGuide"><i></i> 現在値　<span>▲ 高い</span> <b>▼ 低い</b><strong>熟練分</strong></div>'
     let list
     if(kind==='modify'){
       list=MODS.map((m,i)=>pickCard(r,'modify',i,m.name,m.lv>rank?'熟練度 '+m.lv:m.plus,tech.includes(i),rank<m.lv))
-      return split(handle(list),detail(t.name,info(t.detail)+bars,guide+'<p class="kitInfo">'+gun.name+'　改造 '+tech.length+' / 2</p>'))
+      return split(handle(list),detail(t.name,info(t.detail)+guide+bars,'<p class="kitInfo">'+gun.name+'　熟練度 '+rank+' ／ '+nextSkill(masteryInfo(d,w))+'</p><p class="kitInfo">改造 '+tech.length+' / 2　熟練分に改造の効果を上乗せ</p>'))
     }
     list=ARM_ORDER.map(i=>{
       const v=WEAPON_DATA[i],can=ownsWeapon(d,i)
@@ -17100,9 +17530,8 @@ function lockerPane(r,t){
       const need=canUseTone(d,w,i)
       return '<option value="'+i+'"'+(t.tone===i?' selected':'')+'>'+s+(need?' ・ '+need:'')+'</option>'
     }).join('')+'</select></label>'
-    const next=rank===10?'最高熟練度':'次まで '+(LEVEL_DATA.mastery[rank]-weaponRecord(d,w).mastery)
-    const footer='<div class="masterbar"><span>熟練度 '+rank+' <small>／ '+next+'</small></span>'+action('改造 '+tech.length+'/2','modPage')+'</div>'
-    return split(handle(list),detail(gun.name,info(gun.desc)+bars+guide+paint+footer+'<p class="kitInfo handy">なぞって回転 ・ 2本指で拡大</p>'))
+    const footer='<div class="masterbar"><span><b>熟練度 '+rank+'</b><small>'+nextSkill(masteryInfo(d,w))+'</small></span>'+action('改造 '+tech.length+'/2','modPage')+'</div>'
+    return split(handle(list),detail(gun.name,info(gun.desc)+footer+guide+bars+paint+'<p class="kitInfo masterFoot">基本点＝熟練pt　塗りは半径で表示</p><p class="kitInfo handy">なぞって回転 ・ 2本指で拡大</p>'))
   }
   if(r.tab===1){
     const sub=kind==='sub',toolbar='<div class="rackSwitch">'+tab('サブ道具　8',sub,'tools:0')+tab('必殺技　12',!sub,'tools:1')+'</div>'
@@ -17302,16 +17731,59 @@ function lookShop(){
   openCounter(true)
   if(item){counter.group=item.group;tryItem(item.sku,true)}
 }
+function masteryText(w,rank,from=1){
+  const after=masteryBonus(w,rank),before=masteryBonus(w,from)
+  const change=(key,inverse=false)=>{
+    const n=Math.round((after[key]-before[key])*10)/10
+    return (n===0?'':inverse?'−':'+')+n+'%'
+  }
+  const charge=!!WEAPON_DATA[w].chargeTime
+  return [['射程',change('range')],['塗り・判定',change('width')],['インク効率',change('efficiency')],[charge?'溜め時間':'連射速度',change('tempo',charge)]]
+}
+function boostGrid(s,from=1){
+  return '<div class="boostGrid">'+masteryText(s.w,s.rank,from).map(([k,v])=>'<span>'+k+'<strong>'+v+'</strong></span>').join('')+'</div>'
+}
+const nextSkill=s=>s.left?'次まで '+s.left.toLocaleString()+' pt':'最大まで強化済み'
+function masteryMeter(s,caption){
+  return '<div class="proficiencyLine"><span>'+caption+'</span><i style="--done:'+(100*s.progress).toFixed(2)+'%"></i><strong>'+nextSkill(s)+'</strong></div>'
+}
+function masteryResult(r){
+  const s=r.skill
+  if(!s)return ''
+  const raised=s.from<s.rank
+  return '<section class="battleSkill"><header>'+WEAPON_DATA[s.w].name+'<strong>熟練度 '+(raised?s.from+' → ':'')+s.rank+'</strong></header>'+
+    (raised?'<div class="boostTitle">今回の強化　<small>熟練度1を基準にした伸び幅</small></div>'+boostGrid(s,s.from):'')+
+    masteryMeter(s,'基本点 ＋'+r.base.toLocaleString()+' pt')+'</section>'
+}
+function weaponLogCard(w,i){
+  const rec=weaponRecord(profile,i),s=masteryInfo(profile,i)
+  return '<article class="logCard'+(i===activeGun(profile.gear)?' activeWeaponLog':'')+'" data-gun="'+i+'">'+
+    '<div class="logHeading">'+gunIcon(i)+'<b>'+w.name+'</b><small>'+rec.uses.toLocaleString()+'回</small><em>熟練度 '+s.rank+'</em></div>'+
+    boostGrid(s)+masteryMeter(s,'累計 '+s.points.toLocaleString()+' pt')+'</article>'
+}
 function statsPage(){
-  const s=profile.stats
-  screen('戦績',`<div class="split"><div class="boxInfo dark">
-    <h3>${safe(profile.name)+starLabel(playerStars(profile))}　レベル ${currentLevel()}${currentLevel()===LEVEL_DATA.max?'（上限）':''}</h3>
-    ${rankStats()}<div class="row">${action('最高記録を見る　›','bests','accent primary')}</div><p class="accent">${s.games} 戦　${s.wins} 勝　勝率 ${s.games?Math.round(s.wins/s.games*100):0}%</p>
-    ${profile.bossWins?'<span class="accent">鬼神ボスに '+profile.bossWins+' 回勝利</span>':''}
-    <p>合計 ${s.painted.toLocaleString()} m² ／ ${s.kills} 撃破<br>最高 ${s.best} コンボ ／ 経験値 ${profile.xp}</p>
-    <p>所持コイン ${coins(profile)}枚　次の1枚まで ${50-profile.xp%50} XP</p><span class="stars">★</span> ${starCount()} / 90　日替わり ${s.dailies} 日<br>星のかけら ${profile.shards||0} 個　${profile.shards>=3?'星飾り装着中':'3個で星飾り'}</div>
-    <div class="boxInfo"><h3>武器別の記録</h3>${WEAPON_DATA.map((w,i)=>'<div class="line"><span>'+w.name+'</span><small>'+weaponRecord(profile,i).uses+'回　熟練度'+mastery(weaponRecord(profile,i).mastery)+'</small></div>').join('')}</div></div>`,
+  const s=profile.stats,lv=currentLevel(),pct=s.games?Math.round(s.wins/s.games*100):0
+  const line=(a,b)=>'<p><span>'+a+'</span><span>'+b+'</span></p>'
+  screen('戦績',`<div class="statsGrid">
+    <section class="statProfile boxInfo dark scroll" tabindex="0" aria-label="プレイヤーの記録">
+      <div class="statIdentity"><h3>${safe(profile.name)+starLabel(playerStars(profile))}</h3><b>レベル ${lv}${lv===LEVEL_DATA.max?'（上限）':''}</b></div>
+      ${rankStats()}${action(icon('stats')+'最高記録を見る<span aria-hidden="true">›</span>','bests','primary')}
+      <div class="statSummary"><span><strong>${s.games.toLocaleString()}</strong>戦</span><span><strong>${s.wins.toLocaleString()}</strong>勝</span><span>勝率<strong>${pct}%</strong></span></div>
+      <div class="statLines">
+        ${profile.bossWins?'<p class="badgeWins">鬼神ボスに '+profile.bossWins+' 回勝利</p>':''}
+        ${line('合計 '+s.painted.toLocaleString()+' m²',s.kills.toLocaleString()+' 撃破')}
+        ${line('最高 '+s.best.toLocaleString()+' コンボ','経験値 '+profile.xp.toLocaleString())}
+        ${line('所持コイン '+coins(profile).toLocaleString()+'枚','<small>次の1枚まで '+(50-profile.xp%50)+' XP</small>')}
+        ${line('<span class="stars">★</span> '+starCount()+' / 90','日替わり '+s.dailies+' 日')}
+        ${line('星のかけら '+(profile.shards||0)+' 個','<small>'+(profile.shards>=3?'星飾り装着中':'3個で星飾り')+'</small>')}
+      </div>
+    </section>
+    <section class="boxInfo statWeapons"><h3>武器別の記録<small>全${WEAPON_DATA.length}種　↕ スクロール</small></h3>
+      <p class="masterTip">熟練度1からの強化量　・　試合の基本点が熟練ptになります</p>
+      <div class="logList scroll" tabindex="0" role="region" aria-label="武器別の記録">${WEAPON_DATA.map(weaponLogCard).join('')}</div>
+    </section></div>`,
     action('図鑑・実績','museumStats')+action('ごほうびロード','road')+action('チャレンジ','challenges')+action('ミッション','missions'))
+  $('.menuPage .sheet').classList.add('statsSheet')
 }
 function missionsPage(){
   screen('ミッション　'+profile.missions.length+' / '+missions.length,'<div class="missions">'+missions.map(([name,k,num,points],i)=>{
@@ -17376,7 +17848,7 @@ function openStudio(layout){
     buttons:settings.buttons.map(q=>({...q})),elapsed:0,ticks:0,refresh:0,canvas:view.renderer.domElement}
   // 保存データとマッチの状態に影響しない専用の対戦。通常のプレイヤーと同じ骨・照明・描画で見せる。
   me=0
-  const people=[{...mySpec(),weapon:0,sub:0,skin:profile.gear.skin[0],parts:[]},
+  const people=[{...mySpec(),...loadout(profile,0),sub:0,art:0,skin:profile.gear.skin[0],parts:[]},
     {...cpu(2,1,1),name:'ミナ',dummy:true,hero:2},{...cpu(3,1,5),name:'ソラ',dummy:true,hero:3}]
   sim=new Sim({...options(),players:people,stage:1,items:false,events:false,duration:300,seed:31355})
   for(const [i,p] of sim.players.entries()){
@@ -17616,7 +18088,8 @@ function readBadge(member){
 }
 const defaultPlan=()=>setupPlan(true)
 const planValid=o=>o&&(o.equalGear===undefined||typeof o.equalGear==='boolean')&&TIMES.includes(o.duration)&&inRange(o.stage,5)&&[2,3,4].includes(o.count)&&
-  Array.isArray(o.levels)&&o.levels.length===3&&o.levels.every(x=>inRange(x,CPU_DATA.length-1))&&
+  Array.isArray(o.levels)&&o.levels.length===3&&o.levels.every(x=>inRange(x,AUTO_CPU))&&
+  (o.autoTier===undefined?!o.levels.includes(AUTO_CPU):inRange(o.autoTier,3))&&
   (!o.teamPlay||!o.coop&&o.count===4)&&(!o.coop||o.count>=3)&&
   ['area','coop','teamPlay','items','events','autoTime','widePlay'].every(k=>typeof o[k]==='boolean')
 const stepWindow=Math.round(1/(NET_PROTOCOL.hz*STEP))
@@ -17763,6 +18236,8 @@ class Room{
     dc.on('error',drop)
   }
   roster(){
+    // 親機が設定を配り直すたびに再評価。再戦直前にもロビーと試合の難度をそろえる。
+    this.plan.autoTier=autoLevel(profile)
     const members=this.members
     for(const l of this.links.values())sendWire(l.dc,{k:'lobby',members,id:l.id,plan:this.plan})
   }
@@ -18123,9 +18598,10 @@ function updateLobby(){
   box.style.setProperty('--seats',o.count)
   for(let i=0;i<o.count;i++){
     const b=r.members[i],t=seatTeam(o,i),chief=o.coop&&i===o.count-1,bot=!b&&i>1
-    const who=b?b.pilot.name:chief?'鬼神ボス':bot?CPU_DATA[o.levels[i-1]].name+'CPU'+(i+1):'募集中'
+    const auto=bot&&!chief&&o.levels[i-1]===AUTO_CPU
+    const who=b?b.pilot.name:chief?'鬼神ボス':bot?CPU_DATA[realLevel(o,i)].name+'CPU'+(i+1):'募集中'
     const kind=b?(i===0?'親機':i===r.id?'自分':'参加'):(chief?'ボス':bot?'CPU':'空き')
-    const detail=b?'Lv'+b.rank+'　'+WEAPON_DATA[o.equalGear?0:b.pilot.weapon].name:bot?(chief?'協力して倒そう！':'参加で交代'):'友だちを招待しよう'
+    const detail=b?'Lv'+b.rank+'　'+WEAPON_DATA[o.equalGear?0:b.pilot.weapon].name:bot?(chief?'協力して倒そう！':auto?'おまかせ ・ ×'+CPU_DATA[realLevel(o,i)].xp.toFixed(1):'参加で交代'):'友だちを招待しよう'
     line+=`<div class="seat ${!b&&!bot?'empty':''}" style="--p:${palette[t]}">
       <i>${kind}</i><b class="${b?.pilot.star&&who.length>5?'wordy':''}">${(b?crest(b.pilot.rp):'')+safe(who)+starLabel(b?.pilot.star)}</b><small>${detail}</small></div>`
   }
@@ -18160,7 +18636,7 @@ function applyRoom(){
   if(!planValid(plan)||r.members.filter(Boolean).length>humanCapacity(plan)){
     roomOptions();notice('参加人数が変わりました。新しい編成で設定できます');return
   }
-  r.plan=rememberRules(plan)
+  r.plan=rememberRules(plan,true)
   r.roster();roomPage()
 }
 function invite(){
@@ -18207,7 +18683,7 @@ const commands={
   scoreDetails,showXP,map:openMap,spawn:homeChoice,
   signal:i=>{if(mode==='play')controls.stamp=i},course:cycleCourse,free:freePage,training:trainingPage,challenges:challengesPage,daily:()=>previewChallenge(0,true),
   challenge:i=>previewChallenge(i),go:i=>runChallenge(i),goDaily:()=>runChallenge(0,true),
-  start:()=>start(rememberRules(localOptions())),pause,resume:pause,replay:()=>start(sim.opt),
+  start:()=>start(rememberRules(localOptions())),pause,resume:pause,replay:()=>start(replayOptions(sim.opt,profile)),
   try:()=>practice(getVal('weapon'),getVal('sub'),getVal('tryArt')-1),
   shop:()=>openCounter(false),shopGear:()=>openCounter(true),
   coatPick:i=>tryItem(i),shelf:pickShelf,
@@ -18315,6 +18791,7 @@ window.addEventListener('focus',settleScreen)
 window.screen?.orientation?.addEventListener?.('change',settleScreen)
 window.visualViewport?.addEventListener('resize',settleScreen)
 document.addEventListener('visibilitychange',()=>{
+  syncRewardVisibility()
   if(!document.hidden)settleScreen()
   else if(mode==='play'&&!sim.opt.network)pause()
 })
@@ -18356,6 +18833,7 @@ document.addEventListener('focusout',()=>{
 })
 const portrait=matchMedia('(orientation: portrait)')
 function turnDevice(){
+  syncRewardVisibility()
   $('#rotate small').textContent=''
   if(!portrait.matches||!sim||mode!=='play')return
   controls.reset()
