@@ -100,7 +100,7 @@ h1,h2,h3,p{margin:0}
 .splash{isolation:isolate;position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;flex-direction:column;padding:0 7%;gap:5vmin;color:white}
 .wordmark{font-family:system-ui,sans-serif;text-shadow:0 .07em 0 #151737,.04em .09em 0 #151737,-.04em .1em 0 #151737,.08em .13em 0 var(--pink);font-weight:1000;line-height:.85;letter-spacing:-.075em;font-size:min(12vw,20vmin);transform:skew(-10deg) rotate(-5deg);color:var(--paper);position:relative}
 .wordmark b{color:var(--aqua);font-weight:1000}.wordmark small{display:block;font:900 .21em/1.5 sans-serif;letter-spacing:.31em;color:var(--lime);text-shadow:none;margin-left:.2em}
-.splash .wordmark{font-size:min(10.25vw,20vmin)}
+.splash .wordmark{font-size:min(calc((100vw - env(safe-area-inset-left) - env(safe-area-inset-right)) * .096),20vmin)}
 .splash .primary{color:var(--night);padding:.85em 1.6em;border-radius:2.5em;box-shadow:0 .2em 0 #0e142d,0 .27em 0 #fff;margin-top:2vmin}
 .splash p{background:#10152fa6;border-radius:2em;padding:.4em 1em;font-size:.9rem}
 /* 全画面に空と手前の足元を映し、端末の比率に合わせ画角だけを補正。 */
@@ -1014,6 +1014,7 @@ button.press{animation:punch .28s cubic-bezier(.3,.65,.2,1)}
 .xpLine{display:grid;grid-template-columns:1fr 4.9em 6.3em;gap:.6em;align-items:center;text-align:right;font-variant-numeric:tabular-nums}
 .xpLine span{text-align:left;overflow-wrap:anywhere}
 .xpLine em{font-style:normal}
+.resultPage[data-waiting] :is(.ribbon,.ribbons i,.xpTicker .xpLine,.gain .track b){animation-play-state:paused!important}
 .xpTicker .xpLine{grid-area:1/1;animation:rollXP .466s calc(.28s + .43s * var(--i)) both}
 .xpTicker .xpLine:last-child{animation-name:lastXP}
 .xpTicker em{color:var(--lime)}
@@ -15899,17 +15900,14 @@ function celebrateHTML(r){
   if(ordinary.length)flags.push(['新しく解放！',ordinary,'unseal'])
   if(r.best?.highs.length)flags.push(['新記録！',r.best.highs.map(k=>recordShort[recordKeys.indexOf(k)]+'　'+showBest(r.best.value,k)),'breakRecord'])
   if(r.achieved.length)flags.push(['ミッション達成！',r.achieved,'achieved'])
-  const match=sim
-  flags.forEach((f,i)=>setTimeout(()=>{
-    if(sim===match&&mode==='result')sound.effect(({breakRecord:'reward',promote:'reward',levelUp:'level',jubilee:'reward',unseal:'unlock',achieved:'reward',pearl:'unlock','prism hueTrail':'unlock'})[f[2]])
-  },1910*i+220))
+  const cues={breakRecord:'reward',promote:'reward',levelUp:'level',jubilee:'reward',unseal:'unlock',achieved:'reward',pearl:'unlock','prism hueTrail':'unlock'}
   const prizes=flags.map(([title,line,cls],i)=>{
     const list=Array.isArray(line)?line:[line]
     const many=list.length>2
     const caption=title+(many?' 全'+list.length+'件':'')
     const shown=many?[list[0],'ほか '+(list.length-1)+'件']:list
     const compact=shown.length>1||shown[0].length>8&&cls!=='levelUp'
-    return `<div class="ribbon ${cls} ${compact?'long':''}" style="--delay:${1.91*i+.22}s"><small>${caption}</small>${shown.map(v=>'<b>'+(cls==='promote'?crest(r.rating.points):'')+safe(v)+'</b>').join('')}</div>`
+    return `<div class="ribbon ${cls} ${compact?'long':''}" data-cue="${cues[cls]}" style="--delay:${1.91*i+.22}s"><small>${caption}</small>${shown.map(v=>'<b>'+(cls==='promote'?crest(r.rating.points):'')+safe(v)+'</b>').join('')}</div>`
   }).join('')
   return '<div class="celebration">'+prizes+'</div>'
 }
@@ -16059,7 +16057,7 @@ function present(r,message){
   const foot=again+(sim.opt.challenge>=0?action('お題一覧','challenges'):'')+action('ホームへ','home')
   const wins=r.win||r.stars
   sound.scene(wins?'victory':'loss')
-  ui.innerHTML=`<section class="resultPage">
+  ui.innerHTML=`<section class="resultPage" data-waiting>
     <div class="resultHero"><h2 class="medal ${wins?'':'loss'}">${message}</h2>
     <div class="resultCaption"><b>${crest(profile.rankPoints)+safe(p.spec.name)+starLabel(count)}</b>${rankBar(r)}<small>${Math.round(p.painted)} m²　${p.kills}撃破　${p.bestCombo}コンボ</small></div>${celebrateHTML(r)}</div>
     <div class="resultRight"><div class="sheet scroll"><h3>${STAGE_DATA[sim.opt.stage].name}　／　${sim.opt.area?'エリアキープ':'ペイントバトル'}　${score}</h3>
@@ -16078,6 +16076,21 @@ function present(r,message){
   view.reset(curtain)
   finalTime=0
   showHero()
+  beginRewards(ui.querySelector('.resultPage'),sim)
+}
+// シーンの再構築中に、CSSの解放演出や経験値の加算が一気に終わるのを防ぐ。
+// 最初の画面を一度ブラウザに渡し、その後に表示を進める。効果音は各札の登場時に鳴らす。
+function beginRewards(page,match){
+  const current=()=>page.isConnected&&mode==='result'&&match===sim
+  page.addEventListener('animationstart',e=>{
+    if(e.animationName!=='reveal'||!current())return
+    const cue=e.target.dataset?.cue
+    if(cue)sound.effect(cue)
+  })
+  requestAnimationFrame(()=>{
+    if(!current())return
+    requestAnimationFrame(()=>{if(current())page.removeAttribute('data-waiting')})
+  })
 }
 function showHero(){
   const dist=curtain.players[0].spec.weapon===1?3.97:3.4
