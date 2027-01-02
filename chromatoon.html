@@ -14394,7 +14394,11 @@ class View{
       if(this.renderer.domElement!==el)return
       this.waking=null
       if(this.lost){
-        // ドライバーの復元待ちに再度停止。復旧済みとして古い描画先を使わない。
+        // 再準備中に確保したバッファも次のGLには渡せない。試合・塗りの記録だけを保つ。
+        if(this.partiallyReady){
+          this.partiallyReady=false
+          try{this.releaseDisplay()}catch{this.reusable=null}
+        }
         this.readyAfter=performance.now()+Math.max(2200,this.restartGap||0)
         clearTimeout(this.retry)
         this.retry=setTimeout(()=>this.restoreDisplay(true),Math.max(4000,this.restartGap||0))
@@ -14444,10 +14448,13 @@ class View{
       }else this.displayReady()
     })
   }
-  // 対戦中は上からの操作と通信を続け、復帰直後の最初の描画を小分けにする。
+  // 通信中は地図で操作を続ける。ソロは自動停止中にも少量ずつ材質を準備する。
+  // ブラウザからの通知が早い場合でも、復元の全処理を1フレームに詰め込まない。
   displayReady(){
     const {renderer:r,game,scene,camera}=this
-    if(mode!=='play'||(!sim?.opt.network&&!this.relief)||this.reusable!==game||this.failures||!this.lost||this.rebuilding){
+    const held=mode==='pause'&&this.resumeSim===sim&&this.activeSim===sim&&!sim.opt.network
+    const available=()=>mode==='play'&&!!(sim?.opt.network||this.relief)||held&&mode==='pause'&&this.resumeSim===sim
+    if(!available()||this.reusable!==game||this.failures||!this.lost||this.rebuilding){
       this.restoreDisplay(false);return
     }
     const token=this.waking={},gl=r.getContext(),started=performance.now()
@@ -14465,7 +14472,8 @@ class View{
       this.waking=null
       this.restoreDisplay(false,prepared&&game===this.game)
     }
-    this.relieve()
+    this.partiallyReady=true
+    if(!held)this.relieve()
     // 影を投影しない反射用の材質と、実際の試合で使う材質を個別に準備。
     const objects=[],sky=[]
     const drawable=o=>o.isMesh||o.isSprite||o.isLine||o.isPoints
@@ -14506,11 +14514,15 @@ class View{
     ]
     const next=()=>{
       if(!valid())return
-      if(this.game!==game||mode!=='play'||performance.now()-started>4900){end(false);return}
+      if(this.game!==game||!available()||performance.now()-started>4900){end(false);return}
       try{
         // 小さな処理はまとめ、上空視点・入力・親機の送信に実行時間を戻す。
         const stop=performance.now()+2.45
-        do{jobs.shift()()}while(jobs.length&&performance.now()<stop)
+        do{
+          jobs.shift()()
+          // 通知が来る前にGLが停止しても、その描画先では次の材質を初期化しない。
+          if(!valid())return
+        }while(jobs.length&&performance.now()<stop)
         gl.flush()
       }catch{end(false);return}
       if(jobs.length)this.retry=setTimeout(next,6)
@@ -14578,6 +14590,7 @@ class View{
       if(this.renderer.getContext().isContextLost())throw Error('3D画面を再接続します')
       clearTimeout(this.chartTimer);this.relief?.dispose();this.relief=null
       this.banner?.remove();this.banner=null;this.resumeSim=null
+      this.partiallyReady=false
       this.restoredAt=performance.now()
       speedLog.returned()
       // 通信中の経過時間を二重に捨てない。ソロの一時停止は直後の1回だけ時刻を合わせる。
